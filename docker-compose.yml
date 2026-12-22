@@ -1,1 +1,70 @@
-# TODO (SCRUM-11): Khởi tạo Docker Compose (MySQL 8.0 + PHP Backend + React Frontend)
+services:
+  db:
+    image: mysql:8.0
+    container_name: bookhub_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-bookhub_db}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-bookhub123}
+    ports:
+      - "${DB_HOST_PORT:-3308}:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - bookhub_db_data:/var/lib/mysql
+      - ./database/schema/bookhub_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database/migration_bookhub_v2.sql:/docker-entrypoint-initdb.d/02-migration.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bookhub_backend
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5174}
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-bookhub_db}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-bookhub123}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-local-env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-86400}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-BookHub Library}
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: bookhub_frontend
+    restart: unless-stopped
+    ports:
+      - "5174:5174"
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  bookhub_db_data:

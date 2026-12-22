@@ -3,7 +3,7 @@
 # BookHub — Hệ thống Quản lý Thư viện Hiện đại
 
 **Đề tài:** *Nền tảng Quản lý Thư viện & Vận hành Kho sách (Xây dựng lại & nâng cấp từ PHP + MySQL)*  
-**Môn học:** *Lập trình Web*
+**Môn học:** *Lập trình Web — Nhóm 12*
 
 [![Status](https://img.shields.io/badge/Status-In%20Progress-0ea5e9?style=for-the-badge)](#4-tiến-độ-triển-khai-dự-án-project-progress)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](#5-công-nghệ-sử-dụng-tech-stack)
@@ -121,7 +121,7 @@ flowchart LR
 
 Toàn bộ script SQL được lưu chuẩn hóa trong thư mục chữ thường **`database/`**:
 
-- `database/schema/` — Nơi đặt bản dump SQL gốc (`dump-railway-202604302245.sql`, bổ sung ở `SCRUM-11`).
+- `database/schema/` — Nơi đặt bản SQL khởi tạo (`bookhub_init.sql`, `SCRUM-11`).
 - `database/migration_bookhub_v2.sql` — Script nâng cấp bảng ảnh sách, bảng OTP quên mật khẩu & index (`SCRUM-11`).
 - `database/seed_bookhub_sample.sql` — Dữ liệu mẫu tiếng Việt sạch phục vụ dev & QA (`SCRUM-17`).
 

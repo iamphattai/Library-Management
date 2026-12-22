@@ -1,6 +1,28 @@
 {
   "name": "bookhub-monorepo",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "BookHub Library Management Monorepo (TODO SCRUM-11: configure concurrently dev scripts)"
+  "description": "BookHub — Hệ thống Quản lý Thư viện Hiện đại (Monorepo PHP + MySQL + React)",
+  "scripts": {
+    "start:backend": "cd backend && php -S localhost:8080 index.php",
+    "start:frontend": "cd frontend && npm run dev -- --port 5174",
+    "dev": "concurrently -n BE,FE -c cyan,green \"npm run start:backend\" \"npm run start:frontend\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phattai-gif/Library-Management.git"
+  },
+  "keywords": [
+    "bookhub",
+    "library-management",
+    "php",
+    "mysql",
+    "react",
+    "monorepo"
+  ],
+  "author": "BookHub Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  }
 }
