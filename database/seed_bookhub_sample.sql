@@ -1,0 +1,1 @@
+-- TODO (SCRUM-17): Bộ dữ liệu seed mẫu tiếng Việt sạch (Thể loại, Sách, Độc giả, Nhân viên, Phiếu)

@@ -1,0 +1,6 @@
+{
+  "name": "bookhub-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BookHub Library Management Monorepo (TODO SCRUM-11: configure concurrently dev scripts)"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "bookhub/backend",
+  "description": "BookHub PHP REST API (TODO SCRUM-13: require phpmailer/phpmailer)",
+  "type": "project"
+}

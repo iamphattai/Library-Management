@@ -1,0 +1,1 @@
+-- TODO (SCRUM-11): Migration bổ sung bảng book_images, password_resets & cột nâng cấp BookHub
