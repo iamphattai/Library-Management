@@ -3,7 +3,7 @@
 - **Dự án:** BookHub — Hệ thống Quản lý Thư viện Hiện đại (`PHP 8.2+ / MySQL 8.0+ / React 19 + TypeScript + Tailwind CSS 4`)
 - **Jira Board:** https://tranphattai141206-1797841498089.atlassian.net/jira/software/projects/SCRUM/boards/1
 - **Figma UI (25 frames):** https://www.figma.com/design/goIm5E25uy26ZHJE0M9XsP/BookHub----UI--Copy-?node-id=0-1
-- **Repo GitHub:** https://github.com/phattai-gif/Library-Management.git
+- **Repo GitHub:** https://github.com/iamphattai/Library-Management.git
 - **Thời gian thực hiện:** **7 Sprints (mỗi Sprint 1 tuần, 10 tasks / sprint)** — `2026-12-23` → `2027-02-09`
 
 > **Lưu ý dọn dẹp ban đầu trên Jira:** Xóa 3 task mẫu mặc định (`SCRUM-1: Create your first tasks`, `SCRUM-2: Connect your coding tools`, `SCRUM-3: Get ready for your team`) và hoàn thành/xóa `SCRUM Sprint 0` trước khi bắt đầu `SCRUM Sprint 1`.

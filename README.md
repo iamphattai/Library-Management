@@ -198,7 +198,7 @@ Library-Management/
 ### Bước 1: Clone repository
 
 ```bash
-git clone https://github.com/phattai-gif/Library-Management.git
+git clone https://github.com/iamphattai/Library-Management.git
 cd Library-Management
 ```
 
