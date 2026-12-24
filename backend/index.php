@@ -28,6 +28,7 @@ require_once __DIR__ . '/core/Response.php';
 require_once __DIR__ . '/core/Validator.php';
 require_once __DIR__ . '/core/Auth.php';
 require_once __DIR__ . '/core/Router.php';
+require_once __DIR__ . '/services/MailService.php';
 
 require_once __DIR__ . '/modules/auth/AuthController.php';
 
@@ -70,9 +71,12 @@ $router->get('/health', static function (): void {
     ], 'Hệ thống đang hoạt động bình thường.');
 });
 
-// Nhóm route Xác thực (SCRUM-81)
+// Nhóm route Xác thực
 $router->post('/auth/login', static fn() => AuthController::login());
 $router->get('/auth/me', static fn() => AuthController::getMe());
+$router->post('/auth/forgot-password', static fn() => AuthController::forgotPassword());
+$router->post('/auth/reset-password', static fn() => AuthController::resetPassword());
+$router->patch('/auth/change-password', static fn() => AuthController::changePassword());
 
 try {
     $router->dispatch($method, $uri);
