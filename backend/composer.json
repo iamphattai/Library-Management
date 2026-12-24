@@ -1,5 +1,13 @@
 {
   "name": "bookhub/backend",
-  "description": "BookHub PHP REST API (TODO SCRUM-13: require phpmailer/phpmailer)",
-  "type": "project"
+  "description": "BookHub PHP REST API backend",
+  "type": "project",
+  "require": {
+    "php": ">=8.2",
+    "phpmailer/phpmailer": "^6.9"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true
+  }
 }
