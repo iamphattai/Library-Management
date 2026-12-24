@@ -29,6 +29,9 @@ backend/uploads/*
 !backend/uploads/books/
 !backend/uploads/books/.gitkeep
 
+# Local agent workflow
+AGENTS.md
+
 # IDE & OS files
 .vscode/*
 !.vscode/extensions.json
