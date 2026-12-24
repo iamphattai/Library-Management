@@ -1,1 +1,9 @@
-# TODO (SCRUM-12): Cấu hình Apache URL Rewrite điều hướng mọi request về index.php
+RewriteEngine On
+
+# Chuyển tiếp Authorization header cho PHP (cần thiết trên Apache mod_php / CGI)
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+# Điều hướng mọi request không trỏ tới file/thư mục thực về index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
