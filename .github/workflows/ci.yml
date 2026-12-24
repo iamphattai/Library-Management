@@ -1,0 +1,88 @@
+name: BookHub CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-check:
+    name: Backend PHP Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, mbstring, json, curl
+          tools: composer:v2
+
+      - name: Install Composer dependencies (if configured)
+        working-directory: backend
+        run: |
+          if [ -f composer.lock ] || grep -q '"require"' composer.json; then
+            composer install --no-interaction --prefer-dist --no-progress
+          else
+            echo "No Composer dependencies configured yet."
+          fi
+
+      - name: Lint PHP syntax
+        run: |
+          echo "Checking PHP syntax in backend/..."
+          find backend -path backend/vendor -prune -o -type f -name "*.php" -print0 | xargs -0 -n1 php -l
+
+  frontend-check:
+    name: Frontend Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install & validate frontend (when scripts exist)
+        working-directory: frontend
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.scripts && Object.keys(p.scripts).length ? 0 : 1)"; then
+            if [ -f package-lock.json ]; then
+              npm ci
+            else
+              npm install
+            fi
+            npm run typecheck --if-present
+            npm run lint --if-present
+            npm run build --if-present
+          else
+            echo "Frontend scripts not initialized yet — skipping build."
+          fi
+
+  repo-hygiene:
+    name: Repo Hygiene & Docker Config
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check forbidden files are not committed
+        run: |
+          FORBIDDEN=$(git ls-files | grep -E '(^|/)\.env$|(^|/)node_modules/|(^|/)backend/vendor/|dump-.*\.sql$' || true)
+          if [ -n "$FORBIDDEN" ]; then
+            echo "Forbidden files tracked in Git:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          echo "No forbidden files found."
+
+      - name: Validate Docker Compose syntax
+        run: docker compose config -q
