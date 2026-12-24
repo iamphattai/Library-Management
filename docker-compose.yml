@@ -43,9 +43,12 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
       SMTP_FROM_NAME: ${SMTP_FROM_NAME:-BookHub Library}
+      OTP_EXPIRES_MINUTES: ${OTP_EXPIRES_MINUTES:-10}
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
     depends_on:
       db:
         condition: service_healthy
