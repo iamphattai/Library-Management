@@ -61,13 +61,7 @@ services:
     networks:
       - bookhub_net
 
-  # Khung service Frontend (hiện thư mục ./frontend mới là scaffold TODO SCRUM-88,
-  # chưa có dependencies và script "dev" trong package.json).
-  # Khi đã hoàn thiện mã nguồn Frontend:
-  # - Chạy kèm bằng: docker compose --profile frontend up -d --build
-  # - Hoặc xóa/comment dòng `profiles` bên dưới để khởi động mặc định cùng mysql & backend.
   frontend:
-    profiles: ["frontend"]
     build:
       context: ./frontend
       dockerfile: Dockerfile

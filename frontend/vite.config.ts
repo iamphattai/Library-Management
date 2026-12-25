@@ -1,1 +1,29 @@
-// TODO (SCRUM-88): Cấu hình Vite 8, React plugin, Tailwind CSS 4 & alias @/
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+  server: {
+    host: true,
+    port: 5174,
+    strictPort: true,
+    watch: {
+      usePolling: true,
+    },
+  },
+  preview: {
+    host: true,
+    port: 5174,
+    strictPort: true,
+  },
+});
