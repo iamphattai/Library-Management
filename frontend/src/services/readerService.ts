@@ -1,1 +1,1 @@
-// TODO (SCRUM-47): API client cho Quản lý Độc giả
+// TODO (SCRUM-107, SCRUM-108): API client cho Quản lý Độc giả

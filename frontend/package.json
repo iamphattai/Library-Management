@@ -3,5 +3,5 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "BookHub React + TypeScript + Vite SPA (TODO SCRUM-21: install dependencies)"
+  "description": "BookHub React + TypeScript + Vite SPA (TODO SCRUM-88: install dependencies)"
 }

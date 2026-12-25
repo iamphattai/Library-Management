@@ -1,1 +1,1 @@
-// TODO (SCRUM-33): Modal Thêm/Sửa Đầu sách tích hợp Rich Text Editor & Upload nhiều ảnh (Figma Frame 12)
+// TODO (SCRUM-97): Modal Thêm/Sửa Đầu sách tích hợp Rich Text Editor & Upload nhiều ảnh (Figma Frame 12)
