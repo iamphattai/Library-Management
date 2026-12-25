@@ -1,1 +1,1 @@
-// TODO (SCRUM-25): Component Card chuẩn nền trắng, viền #E5E7EB
+// TODO (SCRUM-91): Component Card chuẩn nền trắng, viền #E5E7EB

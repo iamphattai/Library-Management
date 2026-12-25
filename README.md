@@ -99,7 +99,7 @@ flowchart LR
 
 - **Giai đoạn 1 — Khởi tạo, Thiết kế UI/UX & Lập kế hoạch:**
   - [x] Hoàn thiện **25 frames thiết kế trên Figma** (11 màn hình chính + 14 modals/panels) kèm prototype tương tác.
-  - [x] Lập kế hoạch **7 Sprint (23/12/2026 – 09/02/2027)** với **7 Epic & 70 Task** trên Jira (đã gán đầy đủ).
+  - [x] Lập kế hoạch **7 Sprint (23/12/2026 – 09/02/2027)** với **7 Epic & 55 Task** trên Jira (đã gán đầy đủ).
   - [x] Khởi tạo **cấu trúc Monorepo sạch** kèm `.gitignore`, `.editorconfig`, `.env.example`, `.vscode/`, `CONTRIBUTING.md`, PR template.
 - **Giai đoạn 2 — Hiện thực hóa từng Sprint (Sprint 1 → Sprint 6):** *Đang bắt đầu (`SCRUM Sprint 1` đang Active).*
 - **Giai đoạn 3 — Trang Độc giả, Kiểm thử QA, Deploy & Báo cáo cuối kỳ (Sprint 7):** *Chờ triển khai.*
@@ -123,7 +123,7 @@ Toàn bộ script SQL được lưu chuẩn hóa trong thư mục chữ thườn
 
 - `database/schema/` — Nơi đặt bản SQL khởi tạo (`bookhub_init.sql`, `SCRUM-11`).
 - `database/migration_bookhub_v2.sql` — Script nâng cấp bảng ảnh sách, bảng OTP quên mật khẩu & index (`SCRUM-11`).
-- `database/seed_bookhub_sample.sql` — Dữ liệu mẫu tiếng Việt sạch phục vụ dev & QA (`SCRUM-17`).
+- `database/seed_bookhub_sample.sql` — Dữ liệu mẫu tiếng Việt sạch phục vụ dev & QA (`SCRUM-86`).
 
 ---
 
@@ -212,8 +212,8 @@ Cập nhật các giá trị `DB_*`, `JWT_SECRET` và `SMTP_*` phù hợp với 
 
 ### Bước 3: Khởi tạo tài khoản & dữ liệu
 
-Tài khoản Admin/Nhân viên và dữ liệu mẫu sẽ được khởi tạo qua `database/seed_bookhub_sample.sql` (hoặc cấu hình trong `.env` khi triển khai `SCRUM-11` và `SCRUM-17`). Không lưu mật khẩu mặc định cứng trong tài liệu công khai.
+Tài khoản Admin/Nhân viên và dữ liệu mẫu sẽ được khởi tạo qua `database/seed_bookhub_sample.sql` (hoặc cấu hình trong `.env` khi triển khai `SCRUM-11` và `SCRUM-86`). Không lưu mật khẩu mặc định cứng trong tài liệu công khai.
 
 ### Bước 4: Hướng dẫn chi tiết theo từng môi trường
 
-Xem thêm tại `docs/setup-guide.md` (sẽ được cập nhật ở `SCRUM-19`).
+Xem thêm tại `docs/setup-guide.md` (sẽ được cập nhật ở `SCRUM-87`).

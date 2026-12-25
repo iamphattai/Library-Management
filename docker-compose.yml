@@ -1,5 +1,7 @@
+name: library-management
+
 services:
-  db:
+  mysql:
     image: mysql:8.0
     container_name: bookhub_mysql
     restart: unless-stopped
@@ -20,6 +22,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    networks:
+      bookhub_net:
+        aliases:
+          - db
 
   backend:
     build:
@@ -32,7 +38,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-development}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5174}
-      DB_HOST: db
+      DB_HOST: mysql
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-bookhub_db}
       DB_USER: root
@@ -50,10 +56,18 @@ services:
       - ./backend:/var/www/html
       - /var/www/html/vendor
     depends_on:
-      db:
+      mysql:
         condition: service_healthy
+    networks:
+      - bookhub_net
 
+  # Khung service Frontend (hiện thư mục ./frontend mới là scaffold TODO SCRUM-88,
+  # chưa có dependencies và script "dev" trong package.json).
+  # Khi đã hoàn thiện mã nguồn Frontend:
+  # - Chạy kèm bằng: docker compose --profile frontend up -d --build
+  # - Hoặc xóa/comment dòng `profiles` bên dưới để khởi động mặc định cùng mysql & backend.
   frontend:
+    profiles: ["frontend"]
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -68,6 +82,13 @@ services:
       - /app/node_modules
     depends_on:
       - backend
+    networks:
+      - bookhub_net
+
+networks:
+  bookhub_net:
+    name: library-management_net
+    driver: bridge
 
 volumes:
   bookhub_db_data:

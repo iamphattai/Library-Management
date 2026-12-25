@@ -1,1 +1,1 @@
-// TODO (SCRUM-47): Màn hình Quản lý Độc giả kèm khóa/mở thẻ (Figma Frame 06)
+// TODO (SCRUM-108): Màn hình Quản lý Độc giả kèm khóa/mở thẻ (Figma Frame 06)

@@ -6,10 +6,10 @@ Tài liệu này quy định thống nhất quy trình làm việc trên Git/Git
 
 Luôn tách nhánh mới từ `main` và gắn mã task Jira tương ứng:
 
-- Tính năng mới: `feat/SCRUM-xx-mo-ta-ngan` (ví dụ: `feat/SCRUM-14-auth-layout`)
-- Sửa lỗi: `fix/SCRUM-xx-mo-ta-ngan` (ví dụ: `fix/SCRUM-39-align-shelf-column`)
-- Tài liệu: `docs/SCRUM-xx-mo-ta-ngan` (ví dụ: `docs/SCRUM-19-setup-guide`)
-- Kiểm thử: `test/SCRUM-xx-mo-ta-ngan` (ví dụ: `test/SCRUM-27-auth-cases`)
+- Tính năng mới: `feat/SCRUM-xx-mo-ta-ngan` (ví dụ: `feat/SCRUM-83-auth-layout`)
+- Sửa lỗi: `fix/SCRUM-xx-mo-ta-ngan` (ví dụ: `fix/SCRUM-100-align-shelf-column`)
+- Tài liệu: `docs/SCRUM-xx-mo-ta-ngan` (ví dụ: `docs/SCRUM-87-setup-guide`)
+- Kiểm thử: `test/SCRUM-xx-mo-ta-ngan` (ví dụ: `test/SCRUM-94-auth-cases`)
 - Cấu hình / dọn dẹp: `chore/SCRUM-xx-mo-ta-ngan`
 
 ## 2. Quy ước Commit Message (Conventional Commits)
@@ -30,8 +30,8 @@ Các `type` hợp lệ:
 
 Ví dụ:
 ```text
-feat(auth): dựng AuthLayout tối giản cho màn Đăng nhập (SCRUM-14)
-docs(setup): bổ sung hướng dẫn cài môi trường XAMPP (SCRUM-19)
+feat(auth): dựng AuthLayout tối giản cho màn Đăng nhập (SCRUM-83)
+docs(setup): bổ sung hướng dẫn cài môi trường XAMPP (SCRUM-87)
 ```
 
 ## 3. Quy trình Pull Request (PR) vào `main`

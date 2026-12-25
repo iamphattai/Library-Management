@@ -1,1 +1,1 @@
-// TODO (SCRUM-63): API client cho Tìm kiếm nhanh & Thông báo
+// TODO (SCRUM-124, SCRUM-125): API client cho Tìm kiếm nhanh & Thông báo
