@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
+import { cn } from '@/utils/cn';
 import type { UserRole } from '@/types';
 
 interface NavItem {
@@ -159,20 +160,21 @@ export function MainLayout() {
         to={item.to}
         end={item.end}
         className={({ isActive }) =>
-          [
+          cn(
             'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
             isActive
               ? 'bg-[#171717] text-white shadow-xs'
               : 'text-[#525252] hover:bg-[#F5F5F5] hover:text-[#171717]',
-          ].join(' ')
+          )
         }
       >
         {({ isActive }) => (
           <>
             <Icon
-              className={`h-4 w-4 shrink-0 ${
-                isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#171717]'
-              }`}
+              className={cn(
+                'h-4 w-4 shrink-0',
+                isActive ? 'text-white' : 'text-[#737373] group-hover:text-[#171717]',
+              )}
               aria-hidden="true"
             />
             <span className="truncate">{item.label}</span>
@@ -381,7 +383,7 @@ export function MainLayout() {
         </header>
 
         {/* Page outlet */}
-        <main className="min-w-0 flex-1 p-4 sm:p-6">
+        <main className="min-w-0 flex-1 animate-fade-in p-4 sm:p-6">
           <Outlet />
         </main>
       </div>

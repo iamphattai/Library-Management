@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import {
   ArrowLeftRight,
   BookOpen,
@@ -95,6 +95,7 @@ export function App() {
               />
             }
           />
+          <Route path="/dashboard" element={<Navigate to="/" replace />} />
           <Route
             path="/books"
             element={
