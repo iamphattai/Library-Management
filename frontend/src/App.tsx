@@ -7,7 +7,6 @@ import {
   Globe,
   KeyRound,
   LayoutDashboard,
-  LogIn,
   Receipt,
   Tags,
   TrendingUp,
@@ -17,7 +16,9 @@ import {
 } from 'lucide-react';
 import { ModulePlaceholder } from '@/components/common/ModulePlaceholder';
 import { GuestOnlyRoute, ProtectedRoute } from '@/components/common/ProtectedRoute';
+import { AuthLayout } from '@/layouts/AuthLayout';
 import { MainLayout } from '@/layouts/MainLayout';
+import { LoginPage } from '@/pages/auth/LoginPage';
 import { useAuthStore } from '@/store/authStore';
 
 export function App() {
@@ -51,20 +52,9 @@ export function App() {
 
       {/* Các route xác thực dành cho người dùng chưa đăng nhập */}
       <Route element={<GuestOnlyRoute />}>
-        <Route
-          path="/login"
-          element={
-            <ModulePlaceholder
-              fullPage
-              icon={LogIn}
-              taskKey="SCRUM-83"
-              title="Đăng nhập BookHub"
-              description="Màn hình đăng nhập (AuthLayout, ẩn/hiện mật khẩu, validate và kết nối POST /auth/login) sẽ được triển khai ở SCRUM-83."
-              backTo="/catalog"
-              backLabel="Tra cứu sách công khai"
-            />
-          }
-        />
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+        </Route>
         <Route
           path="/forgot-password"
           element={
