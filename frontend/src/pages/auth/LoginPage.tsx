@@ -50,6 +50,7 @@ function resolvePostLoginPath(state: unknown): string {
   if (
     typeof pathname === 'string' &&
     pathname.startsWith('/') &&
+    !pathname.startsWith('//') &&
     pathname !== '/login' &&
     pathname !== '/forgot-password'
   ) {
@@ -200,7 +201,7 @@ export function LoginPage() {
             aria-invalid={Boolean(fieldErrors.identifier)}
             aria-describedby={fieldErrors.identifier ? 'login-identifier-error' : undefined}
             className={cn(
-              'h-11 w-full rounded-lg border bg-white px-3.5 font-mono text-sm text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
+              'h-11 w-full rounded-lg border bg-white px-3.5 font-mono text-sm text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
               fieldErrors.identifier
                 ? 'border-[#DC2626] focus:border-[#DC2626]'
                 : 'border-[#E5E7EB] focus:border-[#171717]',
@@ -242,7 +243,7 @@ export function LoginPage() {
               aria-invalid={Boolean(fieldErrors.password)}
               aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
               className={cn(
-                'h-11 w-full rounded-lg border bg-white py-2 pr-11 pl-3.5 text-sm text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
+                'h-11 w-full rounded-lg border bg-white py-2 pr-11 pl-3.5 text-sm text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
                 fieldErrors.password
                   ? 'border-[#DC2626] focus:border-[#DC2626]'
                   : 'border-[#E5E7EB] focus:border-[#171717]',

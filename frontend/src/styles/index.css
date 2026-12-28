@@ -49,6 +49,12 @@
     outline-offset: 2px;
   }
 
+  /* Ẩn nút hiện/xóa mật khẩu mặc định của trình duyệt (Edge/IE) để chỉ dùng nút chuẩn BookHub */
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear {
+    display: none;
+  }
+
   /* Thanh cuộn tối giản đồng bộ Material Dashboard */
   ::-webkit-scrollbar {
     width: 6px;
