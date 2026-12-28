@@ -47,4 +47,55 @@ export function validateLoginPassword(value: string): string | null {
   return null;
 }
 
-// TODO (SCRUM-84, SCRUM-85, SCRUM-107): Bổ sung helper validate mật khẩu mới, xác nhận mật khẩu, OTP & SĐT Việt Nam
+// ============================================================
+// Đổi mật khẩu (SCRUM-85)
+// ============================================================
+
+export const PASSWORD_MIN_LENGTH = 6;
+
+/**
+ * Kiểm tra ô Mật khẩu hiện tại.
+ */
+export function validateCurrentPassword(value: string): string | null {
+  if (value.length === 0) {
+    return 'Vui lòng nhập mật khẩu hiện tại.';
+  }
+
+  return null;
+}
+
+/**
+ * Kiểm tra ô Mật khẩu mới: bắt buộc, tối thiểu 6 ký tự và khác mật khẩu hiện tại.
+ */
+export function validateNewPassword(value: string, currentPassword: string): string | null {
+  if (value.length === 0) {
+    return 'Vui lòng nhập mật khẩu mới.';
+  }
+
+  if (value.length < PASSWORD_MIN_LENGTH) {
+    return `Mật khẩu mới phải có tối thiểu ${PASSWORD_MIN_LENGTH} ký tự.`;
+  }
+
+  if (currentPassword !== '' && value === currentPassword) {
+    return 'Mật khẩu mới phải khác mật khẩu hiện tại.';
+  }
+
+  return null;
+}
+
+/**
+ * Kiểm tra ô Xác nhận mật khẩu mới: bắt buộc và phải khớp mật khẩu mới.
+ */
+export function validateConfirmPassword(value: string, newPassword: string): string | null {
+  if (value.length === 0) {
+    return 'Vui lòng xác nhận mật khẩu mới.';
+  }
+
+  if (value !== newPassword) {
+    return 'Xác nhận mật khẩu mới không khớp.';
+  }
+
+  return null;
+}
+
+// TODO (SCRUM-84, SCRUM-107): Bổ sung helper validate OTP & SĐT Việt Nam
