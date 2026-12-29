@@ -2,8 +2,11 @@ import { api } from '@/services/api';
 import type {
   ApiSuccessResponse,
   ChangePasswordRequest,
+  ForgotPasswordRequest,
+  ForgotPasswordResponseData,
   LoginRequest,
   LoginResponseData,
+  ResetPasswordRequest,
 } from '@/types';
 
 /**
@@ -11,6 +14,29 @@ import type {
  */
 export async function login(payload: LoginRequest): Promise<ApiSuccessResponse<LoginResponseData>> {
   const response = await api.post<ApiSuccessResponse<LoginResponseData>>('/auth/login', payload);
+  return response.data;
+}
+
+/**
+ * Yêu cầu gửi mã OTP 6 số về Email để khôi phục mật khẩu (POST /auth/forgot-password).
+ */
+export async function forgotPassword(
+  payload: ForgotPasswordRequest,
+): Promise<ApiSuccessResponse<ForgotPasswordResponseData>> {
+  const response = await api.post<ApiSuccessResponse<ForgotPasswordResponseData>>(
+    '/auth/forgot-password',
+    payload,
+  );
+  return response.data;
+}
+
+/**
+ * Xác minh mã OTP 6 số và đặt lại mật khẩu mới (POST /auth/reset-password).
+ */
+export async function resetPassword(
+  payload: ResetPasswordRequest,
+): Promise<ApiSuccessResponse<null>> {
+  const response = await api.post<ApiSuccessResponse<null>>('/auth/reset-password', payload);
   return response.data;
 }
 
@@ -27,9 +53,9 @@ export async function changePassword(
 
 export const authService = {
   login,
+  forgotPassword,
+  resetPassword,
   changePassword,
 };
 
 export default authService;
-
-// TODO (SCRUM-84): Bổ sung API client cho Quên mật khẩu Email OTP

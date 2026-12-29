@@ -63,6 +63,12 @@ export interface ForgotPasswordRequest {
   email: string;
 }
 
+export interface ForgotPasswordResponseData {
+  expiresInMinutes: number;
+  deliveryMode?: 'smtp' | 'log';
+  devOtp?: string;
+}
+
 export interface ResetPasswordRequest {
   email: string;
   otp: string;

@@ -52,6 +52,43 @@ export function validateLoginPassword(value: string): string | null {
 // ============================================================
 
 export const PASSWORD_MIN_LENGTH = 6;
+export const OTP_LENGTH = 6;
+
+const OTP_REGEX = /^\d{6}$/;
+
+/**
+ * Kiểm tra địa chỉ email bắt buộc (dùng cho Quên mật khẩu Email OTP — SCRUM-84).
+ */
+export function validateEmail(value: string): string | null {
+  const trimmed = value.trim();
+
+  if (trimmed === '') {
+    return 'Vui lòng nhập địa chỉ email.';
+  }
+
+  if (!isValidEmail(trimmed)) {
+    return 'Định dạng email không hợp lệ.';
+  }
+
+  return null;
+}
+
+/**
+ * Kiểm tra mã xác nhận OTP gồm đúng 6 chữ số (SCRUM-84).
+ */
+export function validateOtpCode(value: string): string | null {
+  const trimmed = value.trim();
+
+  if (trimmed === '') {
+    return 'Vui lòng nhập mã OTP.';
+  }
+
+  if (!OTP_REGEX.test(trimmed)) {
+    return `Mã OTP phải gồm đúng ${OTP_LENGTH} chữ số.`;
+  }
+
+  return null;
+}
 
 /**
  * Kiểm tra ô Mật khẩu hiện tại.
@@ -65,9 +102,9 @@ export function validateCurrentPassword(value: string): string | null {
 }
 
 /**
- * Kiểm tra ô Mật khẩu mới: bắt buộc, tối thiểu 6 ký tự và khác mật khẩu hiện tại.
+ * Kiểm tra ô Mật khẩu mới: bắt buộc, tối thiểu 6 ký tự và khác mật khẩu hiện tại (nếu có).
  */
-export function validateNewPassword(value: string, currentPassword: string): string | null {
+export function validateNewPassword(value: string, currentPassword = ''): string | null {
   if (value.length === 0) {
     return 'Vui lòng nhập mật khẩu mới.';
   }
@@ -98,4 +135,4 @@ export function validateConfirmPassword(value: string, newPassword: string): str
   return null;
 }
 
-// TODO (SCRUM-84, SCRUM-107): Bổ sung helper validate OTP & SĐT Việt Nam
+// TODO (SCRUM-107): Bổ sung helper validate SĐT Việt Nam

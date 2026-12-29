@@ -5,7 +5,6 @@ import {
   BookOpen,
   FileQuestion,
   Globe,
-  KeyRound,
   LayoutDashboard,
   Receipt,
   Tags,
@@ -18,6 +17,7 @@ import { ModulePlaceholder } from '@/components/common/ModulePlaceholder';
 import { GuestOnlyRoute, ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { MainLayout } from '@/layouts/MainLayout';
+import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { useAuthStore } from '@/store/authStore';
 
@@ -54,21 +54,8 @@ export function App() {
       <Route element={<GuestOnlyRoute />}>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
-        <Route
-          path="/forgot-password"
-          element={
-            <ModulePlaceholder
-              fullPage
-              icon={KeyRound}
-              taskKey="SCRUM-84"
-              title="Quên mật khẩu (Email OTP)"
-              description="Luồng xác minh Email và đặt lại mật khẩu bằng mã OTP 6 số sẽ được triển khai ở SCRUM-84."
-              backTo="/login"
-              backLabel="Quay lại Đăng nhập"
-            />
-          }
-        />
       </Route>
 
       {/* Khu vực nội bộ yêu cầu đăng nhập JWT */}
