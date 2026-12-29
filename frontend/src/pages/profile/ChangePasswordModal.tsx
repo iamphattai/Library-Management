@@ -333,6 +333,13 @@ export function ChangePasswordModal({ open, onClose, onSuccess }: ChangePassword
               onChange={(value) => {
                 setCurrentPassword(value);
                 clearFieldError('currentPassword');
+                if (
+                  fieldErrors.newPassword &&
+                  newPassword !== '' &&
+                  validateNewPassword(newPassword, value) === null
+                ) {
+                  clearFieldError('newPassword');
+                }
               }}
               onBlur={() => handleBlur('currentPassword', currentPassword)}
               visible={showCurrent}
