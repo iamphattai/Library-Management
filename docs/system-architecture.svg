@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 810" width="1100" height="810" role="img" aria-labelledby="title desc">
+  <title id="title">BookHub System Architecture</title>
+  <desc id="desc">Sơ đồ kiến trúc hệ thống BookHub gồm React 19 SPA, JWT HS256 và RBAC Filter, PHP 8.2+ REST API, MySQL 8.0, Book Image Storage và SMTP Mail Server.</desc>
+
+  <defs>
+    <style>
+      .font-sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace; }
+    </style>
+
+    <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10b981" />
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f43f5e" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#94a3b8" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#14b8a6" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#f59e0b" />
+    </marker>
+  </defs>
+
+  <!-- Nền Dark Mode -->
+  <rect width="1100" height="810" fill="#0b0e14" />
+
+  <!-- Khung bao lớn: BookHub Docker / Local Runtime -->
+  <rect x="45" y="156" width="1010" height="470" rx="14" fill="#0f131c" fill-opacity="0.6" stroke="#856d2c" stroke-width="1.3" />
+  <rect x="64" y="144" width="232" height="24" rx="6" fill="#261f0e" stroke="#856d2c" stroke-width="1.1" />
+  <text x="180" y="160" text-anchor="middle" fill="#eab308" font-size="11.5" font-weight="700" class="font-sans">BookHub Docker / Local Runtime</text>
+
+  <!-- Khung nét đứt: Backend Trust Boundary -->
+  <rect x="66" y="322" width="968" height="144" rx="10" fill="#190e15" fill-opacity="0.35" stroke="#9f2c48" stroke-width="1.3" stroke-dasharray="6 4" />
+  <rect x="205" y="310" width="178" height="24" rx="6" fill="#2b111c" stroke="#be123c" stroke-width="1.1" />
+  <text x="294" y="326" text-anchor="middle" fill="#fb7185" font-size="11.5" font-weight="700" class="font-sans">Backend Trust Boundary</text>
+
+  <!-- Đường nối vuông góc (Orthogonal 90°) -->
+  <!-- Users -> React 19 SPA -->
+  <path d="M 550 96 L 550 182" fill="none" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-emerald)" />
+
+  <!-- React 19 SPA -> JWT + RBAC Filter -->
+  <path d="M 390 228 L 190 228 L 190 348" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-pink)" />
+
+  <!-- JWT + RBAC Filter -> PHP 8.2+ REST API -->
+  <path d="M 300 397 L 424 397" fill="none" stroke="#10b981" stroke-width="2" marker-end="url(#arrow-emerald)" />
+
+  <!-- PHP 8.2+ REST API -> MySQL 8.0 -->
+  <path d="M 672 397 L 796 397" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow-slate)" />
+
+  <!-- PHP 8.2+ REST API -> Book Image Storage -->
+  <path d="M 490 442 L 490 488 L 335 488 L 335 520" fill="none" stroke="#14b8a6" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-teal)" />
+
+  <!-- PHP 8.2+ REST API -> SMTP Mail Server -->
+  <path d="M 600 442 L 600 656" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-amber)" />
+
+  <!-- Node 1: Users (3 Roles) [External] -->
+  <g>
+    <rect x="405" y="26" width="290" height="70" rx="10" fill="#131824" stroke="#64748b" stroke-width="1.5" />
+    <!-- Icon External -->
+    <g transform="translate(417, 36)" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 9 3 L 12 3 L 12 6" />
+      <path d="M 6 9 L 12 3" />
+      <path d="M 10 9 L 10 11 A 1 1 0 0 1 9 12 L 2 12 A 1 1 0 0 1 1 11 L 1 4 A 1 1 0 0 1 2 3 L 4 3" />
+    </g>
+    <text x="550" y="57" text-anchor="middle" fill="#f1f5f9" font-size="15.5" font-weight="700" class="font-sans">Users (3 Roles)</text>
+    <text x="550" y="78" text-anchor="middle" fill="#94a3b8" font-size="11" class="font-mono">Admin, Nhân viên, Độc giả (Public)</text>
+  </g>
+
+  <!-- Node 2: React 19 SPA [Frontend] -->
+  <g>
+    <rect x="390" y="186" width="320" height="84" rx="10" fill="#0c1d2b" stroke="#0ea5e9" stroke-width="1.6" />
+    <!-- Icon Browser Window -->
+    <g transform="translate(402, 196)" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="1" y="2" width="12" height="10" rx="1.5" />
+      <line x1="1" y1="5.5" x2="13" y2="5.5" />
+    </g>
+    <text x="550" y="216" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700" class="font-sans">React 19 SPA</text>
+    <text x="550" y="238" text-anchor="middle" fill="#7dd3fc" font-size="11.5" class="font-mono">Port 5174 - Vite 6 + Tailwind CSS 4</text>
+    <text x="550" y="256" text-anchor="middle" fill="#38bdf8" font-size="10.5" class="font-mono">Zustand + Axios + Recharts</text>
+  </g>
+
+  <!-- Node 3: JWT (HS256) + RBAC Filter [Security] -->
+  <g>
+    <rect x="80" y="352" width="220" height="90" rx="10" fill="#24101a" stroke="#f43f5e" stroke-width="1.6" />
+    <!-- Icon Shield -->
+    <g transform="translate(92, 362)" fill="none" stroke="#fb7185" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 7 1 L 12 3 L 12 6.8 C 12 10 9.6 12.2 7 13 C 4.4 12.2 2 10 2 6.8 L 2 3 Z" />
+      <path d="M 5 7 L 6.5 8.5 L 9.5 5.5" />
+    </g>
+    <text x="190" y="384" text-anchor="middle" fill="#fff1f2" font-size="13.5" font-weight="700" class="font-sans">JWT (HS256) + RBAC Filter</text>
+    <text x="190" y="406" text-anchor="middle" fill="#fda4af" font-size="10" class="font-mono">JWT Auth, Validator &amp; CORS</text>
+    <text x="190" y="424" text-anchor="middle" fill="#fb7185" font-size="9.5" class="font-mono">Bearer Token &amp; Role Guard</text>
+  </g>
+
+  <!-- Node 4: PHP 8.2+ REST API [Backend] -->
+  <g>
+    <rect x="428" y="352" width="244" height="90" rx="10" fill="#0d221c" stroke="#10b981" stroke-width="1.6" />
+    <!-- Icon Code <> -->
+    <g transform="translate(440, 362)" fill="none" stroke="#34d399" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="5 3 1 7 5 11" />
+      <polyline points="9 3 13 7 9 11" />
+    </g>
+    <text x="550" y="383" text-anchor="middle" fill="#ecfdf5" font-size="15" font-weight="700" class="font-sans">PHP 8.2+ REST API</text>
+    <text x="550" y="405" text-anchor="middle" fill="#6ee7b7" font-size="10.2" class="font-mono">Port 8080 - Router + 13 Controllers</text>
+    <text x="550" y="424" text-anchor="middle" fill="#34d399" font-size="9.8" class="font-mono">PDO + MailService + UploadService</text>
+  </g>
+
+  <!-- Node 5: MySQL 8.0 [Database] -->
+  <g>
+    <rect x="800" y="352" width="220" height="90" rx="10" fill="#19132c" stroke="#8b5cf6" stroke-width="1.6" />
+    <!-- Icon Database Cylinder -->
+    <g transform="translate(812, 362)" fill="none" stroke="#a78bfa" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="7" cy="3" rx="5.5" ry="2" />
+      <path d="M 1.5 3 L 1.5 11 C 1.5 12.1 4 13 7 13 C 10 13 12.5 12.1 12.5 11 L 12.5 3" />
+      <path d="M 1.5 7 C 1.5 8.1 4 9 7 9 C 10 9 12.5 8.1 12.5 7" />
+    </g>
+    <text x="910" y="383" text-anchor="middle" fill="#f5f3ff" font-size="14.5" font-weight="700" class="font-sans">MySQL 8.0</text>
+    <text x="910" y="405" text-anchor="middle" fill="#c4b5fd" font-size="10.5" class="font-mono">Port 3308 - bookhub_db</text>
+    <text x="910" y="424" text-anchor="middle" fill="#a78bfa" font-size="9" class="font-mono">12 Tables, 28 SPs, 8 Views, 4 Triggers</text>
+  </g>
+
+  <!-- Node 6: Book Image Storage [Storage] -->
+  <g>
+    <rect x="200" y="524" width="270" height="82" rx="10" fill="#0c2224" stroke="#14b8a6" stroke-width="1.5" />
+    <!-- Icon Folder -->
+    <g transform="translate(212, 534)" fill="none" stroke="#2dd4bf" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 1.5 4 A 1.5 1.5 0 0 1 3 2.5 L 5.8 2.5 L 7.2 4 L 11.5 4 A 1.5 1.5 0 0 1 13 5.5 L 13 11 A 1.5 1.5 0 0 1 11.5 12.5 L 3 12.5 A 1.5 1.5 0 0 1 1.5 11 Z" />
+    </g>
+    <text x="335" y="553" text-anchor="middle" fill="#f0fdfa" font-size="14.5" font-weight="700" class="font-sans">Book Image Storage</text>
+    <text x="335" y="574" text-anchor="middle" fill="#5eead4" font-size="10.5" class="font-mono">backend/uploads/books/</text>
+    <text x="335" y="592" text-anchor="middle" fill="#2dd4bf" font-size="9.5" class="font-mono">finfo MIME Check (Max 5 imgs &lt;= 3MB)</text>
+  </g>
+
+  <!-- Node 7: SMTP Mail Server [Cloud / SMTP] -->
+  <g>
+    <rect x="395" y="660" width="310" height="80" rx="10" fill="#231a0d" stroke="#f59e0b" stroke-width="1.5" />
+    <!-- Icon Cloud -->
+    <g transform="translate(407, 670)" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 3.5 11.5 A 2.5 2.5 0 0 1 3.8 6.5 A 3.5 3.5 0 0 1 10.6 5.4 A 2.8 2.8 0 0 1 11.2 11.5 Z" />
+    </g>
+    <text x="550" y="688" text-anchor="middle" fill="#fffbeb" font-size="15" font-weight="700" class="font-sans">SMTP Mail Server</text>
+    <text x="550" y="709" text-anchor="middle" fill="#fcd34d" font-size="11" class="font-mono">PHPMailer TLS :587</text>
+    <text x="550" y="727" text-anchor="middle" fill="#fbbf24" font-size="10" class="font-mono">6-Digit OTP &amp; Staff Provisioning</text>
+  </g>
+
+  <!-- Pill Labels trên đường nối -->
+  <!-- HTTPS / SPA -->
+  <g>
+    <rect x="504" y="119" width="92" height="22" rx="11" fill="#0d221c" stroke="#10b981" stroke-width="1" />
+    <text x="550" y="134" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600" class="font-mono">HTTPS / SPA</text>
+  </g>
+
+  <!-- REST + Bearer JWT -->
+  <g>
+    <rect x="216" y="217" width="120" height="22" rx="11" fill="#24101a" stroke="#f43f5e" stroke-width="1" />
+    <text x="276" y="232" text-anchor="middle" fill="#fda4af" font-size="9.5" font-weight="600" class="font-mono">REST + Bearer JWT</text>
+  </g>
+
+  <!-- Authorized / Public -->
+  <g>
+    <rect x="309" y="387" width="108" height="20" rx="10" fill="#0d221c" stroke="#10b981" stroke-width="1" />
+    <text x="363" y="400" text-anchor="middle" fill="#6ee7b7" font-size="8.6" font-weight="600" class="font-mono">Authorized / Public</text>
+  </g>
+
+  <!-- PDO / CALL SP & TX -->
+  <g>
+    <rect x="679" y="387" width="110" height="20" rx="10" fill="#19132c" stroke="#8b5cf6" stroke-width="1" />
+    <text x="734" y="400" text-anchor="middle" fill="#c4b5fd" font-size="8.8" font-weight="600" class="font-mono">PDO / CALL SP &amp; TX</text>
+  </g>
+
+  <!-- finfo MIME Upload -->
+  <g>
+    <rect x="353" y="477" width="118" height="22" rx="11" fill="#0c2224" stroke="#14b8a6" stroke-width="1" />
+    <text x="412" y="492" text-anchor="middle" fill="#5eead4" font-size="9.3" font-weight="600" class="font-mono">finfo MIME Upload</text>
+  </g>
+
+  <!-- PHPMailer SMTP -->
+  <g>
+    <rect x="544" y="555" width="112" height="22" rx="11" fill="#231a0d" stroke="#f59e0b" stroke-width="1" />
+    <text x="600" y="570" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-weight="600" class="font-mono">PHPMailer SMTP</text>
+  </g>
+
+  <!-- Bảng chú giải Legend (góc dưới bên trái) -->
+  <g>
+    <text x="45" y="766" fill="#cbd5e1" font-size="11.5" font-weight="700" class="font-sans">Legend</text>
+
+    <rect x="45" y="777" width="18" height="12" rx="3" fill="#0c1d2b" stroke="#0ea5e9" stroke-width="1.4" />
+    <text x="69" y="787" fill="#94a3b8" font-size="11" class="font-sans">Frontend</text>
+
+    <rect x="135" y="777" width="18" height="12" rx="3" fill="#0d221c" stroke="#10b981" stroke-width="1.4" />
+    <text x="159" y="787" fill="#94a3b8" font-size="11" class="font-sans">Backend</text>
+
+    <rect x="225" y="777" width="18" height="12" rx="3" fill="#19132c" stroke="#8b5cf6" stroke-width="1.4" />
+    <text x="249" y="787" fill="#94a3b8" font-size="11" class="font-sans">Database</text>
+
+    <rect x="318" y="777" width="18" height="12" rx="3" fill="#0c2224" stroke="#14b8a6" stroke-width="1.4" />
+    <text x="342" y="787" fill="#94a3b8" font-size="11" class="font-sans">Storage</text>
+
+    <rect x="405" y="777" width="18" height="12" rx="3" fill="#231a0d" stroke="#f59e0b" stroke-width="1.4" />
+    <text x="429" y="787" fill="#94a3b8" font-size="11" class="font-sans">Cloud / SMTP</text>
+
+    <rect x="525" y="777" width="18" height="12" rx="3" fill="#24101a" stroke="#f43f5e" stroke-width="1.4" />
+    <text x="549" y="787" fill="#94a3b8" font-size="11" class="font-sans">Security</text>
+
+    <rect x="615" y="777" width="18" height="12" rx="3" fill="#131824" stroke="#64748b" stroke-width="1.4" />
+    <text x="639" y="787" fill="#94a3b8" font-size="11" class="font-sans">External</text>
+  </g>
+</svg>
