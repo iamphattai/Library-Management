@@ -2,24 +2,12 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  KeyRound,
-  Loader2,
-  Mail,
-  Send,
-  ShieldCheck,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { getApiErrorMessage, getApiFieldErrors } from '@/services/api';
 import { authService } from '@/services/authService';
 import { cn } from '@/utils/cn';
 import {
   OTP_LENGTH,
-  PASSWORD_MIN_LENGTH,
   validateConfirmPassword,
   validateEmail,
   validateNewPassword,
@@ -38,7 +26,6 @@ interface OtpDeliveryInfo {
   email: string;
   message: string;
   expiresInMinutes: number;
-  devOtp?: string;
 }
 
 interface PasswordInputFieldProps {
@@ -91,7 +78,7 @@ function PasswordInputField({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           className={cn(
-            'h-11 w-full rounded-lg border bg-white py-2 pr-11 pl-3.5 text-sm text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
+            'h-10 w-full rounded-lg border bg-white py-2 pr-10 pl-3.5 text-sm text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
             error
               ? 'border-[#DC2626] focus:border-[#DC2626]'
               : 'border-[#E5E7EB] focus:border-[#171717]',
@@ -104,7 +91,7 @@ function PasswordInputField({
           disabled={disabled}
           aria-label={visible ? `Ẩn ${label.toLowerCase()}` : `Hiện ${label.toLowerCase()}`}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-[#737373] transition-colors hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-50"
+          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-[#737373] transition-colors hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {visible ? (
             <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -123,25 +110,26 @@ function PasswordInputField({
 }
 
 /**
- * Màn hình Quên mật khẩu 2 bước qua Email OTP (Figma Frame 02 — SCRUM-84).
- * Bố cục 2 cột trên Desktop và xếp chồng gọn trên Mobile:
- * - Bước 1 (Cột trái): Chỉ giữ trường Email + nút Gửi mã OTP (POST /auth/forgot-password).
- * - Bước 2 (Cột phải): Nhập OTP 6 số, Mật khẩu mới và Xác nhận mật khẩu (POST /auth/reset-password).
+ * Màn hình Khôi phục mật khẩu 2 bước qua Email OTP (Figma Frame 02 — SCRUM-84).
+ * - Bước 1 (cột trái): Chỉ giữ trường Email + nút Gửi mã OTP (POST /auth/forgot-password).
+ * - Bước 2 (cột phải): Mã xác nhận OTP (6 số), Mật khẩu mới và Xác nhận mật khẩu mới (POST /auth/reset-password).
  */
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
   const baseId = useId();
   const otpInputRef = useRef<HTMLInputElement>(null);
 
-  // Trạng thái Bước 1: Xác minh Email & gửi OTP
+  // Trạng thái Bước 1: Xác minh tài khoản & gửi OTP
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>(undefined);
   const [step1Error, setStep1Error] = useState<string | null>(null);
+  const [isRateLimitError, setIsRateLimitError] = useState(false);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [otpDelivery, setOtpDelivery] = useState<OtpDeliveryInfo | null>(null);
+  const [cooldownEmail, setCooldownEmail] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
 
-  // Trạng thái Bước 2: Xác minh OTP & đặt lại mật khẩu
+  // Trạng thái Bước 2: Đặt mật khẩu mới
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -151,14 +139,26 @@ export function ForgotPasswordPage() {
   const [step2Error, setStep2Error] = useState<string | null>(null);
   const [isResetting, setIsResetting] = useState(false);
 
-  // Đếm ngược thời gian chờ gửi lại OTP (60 giây khớp giới hạn backend)
+  // Đếm ngược thời gian chờ gửi lại OTP (60 giây gắn theo email vừa gửi)
   useEffect(() => {
     if (resendCooldown <= 0) {
       return;
     }
 
     const timer = window.setInterval(() => {
-      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+      setResendCooldown((prev) => {
+        if (prev <= 1) {
+          setCooldownEmail(null);
+          setIsRateLimitError((wasRateLimited) => {
+            if (wasRateLimited) {
+              setStep1Error(null);
+            }
+            return false;
+          });
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
 
     return () => window.clearInterval(timer);
@@ -167,10 +167,15 @@ export function ForgotPasswordPage() {
   const trimmedEmail = email.trim();
   const isOtpReadyForCurrentEmail =
     otpDelivery !== null && otpDelivery.email.toLowerCase() === trimmedEmail.toLowerCase();
+  const isCooldownActiveForCurrentEmail =
+    resendCooldown > 0 &&
+    cooldownEmail !== null &&
+    cooldownEmail.toLowerCase() === trimmedEmail.toLowerCase();
 
   const handleSendOtp = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setStep1Error(null);
+    setIsRateLimitError(false);
 
     const validationError = validateEmail(email);
     if (validationError) {
@@ -178,7 +183,7 @@ export function ForgotPasswordPage() {
       return;
     }
 
-    if (isSendingOtp || resendCooldown > 0) {
+    if (isSendingOtp || isCooldownActiveForCurrentEmail) {
       return;
     }
 
@@ -202,8 +207,8 @@ export function ForgotPasswordPage() {
         email: trimmedEmail,
         message: successMessage,
         expiresInMinutes,
-        devOtp: response.data?.devOtp,
       });
+      setCooldownEmail(trimmedEmail);
       setResendCooldown(RESEND_COOLDOWN_SECONDS);
       setStep2Error(null);
       setResetErrors((prev) => ({ ...prev, otp: undefined }));
@@ -224,7 +229,11 @@ export function ForgotPasswordPage() {
       );
 
       if (axios.isAxiosError(error) && error.response?.status === 429) {
-        setResendCooldown((prev) => (prev > 0 ? prev : RESEND_COOLDOWN_SECONDS));
+        const sameEmail =
+          cooldownEmail !== null && cooldownEmail.toLowerCase() === trimmedEmail.toLowerCase();
+        setCooldownEmail(trimmedEmail);
+        setIsRateLimitError(true);
+        setResendCooldown((prev) => (sameEmail && prev > 0 ? prev : RESEND_COOLDOWN_SECONDS));
       }
 
       if (!apiFieldErrors.email) {
@@ -338,61 +347,36 @@ export function ForgotPasswordPage() {
   return (
     <section
       aria-labelledby="forgot-password-heading"
-      className="animate-slide-up w-full max-w-[920px] rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-md sm:p-7"
+      className="animate-slide-up w-full max-w-[820px] rounded-2xl border border-[#E5E7EB] bg-white px-5 pt-6 pb-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)] sm:px-8 sm:pt-[26px] sm:pb-7"
     >
-      {/* Header tối bo góc chuẩn Material Dashboard đồng bộ Figma Frame 01 & 02 */}
-      <div className="rounded-xl bg-[#212121] px-5 py-6 text-center shadow-xs sm:px-6">
-        <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white">
-          <KeyRound className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <h1 id="forgot-password-heading" className="text-xl font-bold tracking-tight text-white">
-          Quên mật khẩu
+      {/* Header tối bo góc chuẩn Material Dashboard (Figma Frame 02) */}
+      <div className="rounded-[10px] bg-[#262626] px-5 py-[18px] text-center">
+        <h1
+          id="forgot-password-heading"
+          className="text-[20px] font-bold tracking-tight text-white"
+        >
+          Khôi phục mật khẩu
         </h1>
-        <p className="mt-1.5 text-xs text-[#A3A3A3]">
-          Khôi phục mật khẩu tài khoản BookHub qua 2 bước xác minh Email OTP
+        <p className="mt-1 text-xs text-[#CCCCCC]">
+          Xác thực qua mã OTP gửi tới email đã đăng ký
         </p>
       </div>
 
-      {/* Bố cục 2 cột: Bước 1 (Xác minh Email) và Bước 2 (Đặt lại mật khẩu) */}
-      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
-        {/* Cột 1 — Bước 1: Chỉ giữ trường Email + nút Gửi mã OTP */}
-        <div
-          className={cn(
-            'flex flex-col rounded-xl border p-5 transition-colors',
-            isOtpReadyForCurrentEmail
-              ? 'border-emerald-200 bg-[#FAFAFA]'
-              : 'border-[#E5E7EB] bg-[#FAFAFA]/60',
-          )}
-        >
-          <div className="flex items-start gap-3">
-            <span
-              className={cn(
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-                isOtpReadyForCurrentEmail
-                  ? 'bg-[#43A047] text-white'
-                  : 'bg-[#212121] text-white',
-              )}
-            >
-              1
-            </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <Mail className="h-4 w-4 shrink-0 text-[#525252]" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-[#171717]">Bước 1: Xác minh Email</h2>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#737373]">
-                Nhập email đã đăng ký tài khoản nhân viên để nhận mã xác nhận OTP gồm 6 chữ số.
-              </p>
-            </div>
-          </div>
+      {/* Bố cục 2 cột: Bước 1 ôm gọn nội dung, Bước 2 đặt mật khẩu mới */}
+      <div className="mt-[18px] grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start">
+        {/* Cột trái — Bước 1: Xác minh tài khoản */}
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F5F5F5] px-5 py-[18px]">
+          <span className="inline-flex w-fit rounded-[6px] bg-[#262626] px-2.5 py-1 text-[11px] font-semibold text-white">
+            Bước 1: Xác minh tài khoản
+          </span>
 
-          <form onSubmit={handleSendOtp} noValidate className="mt-5 flex flex-1 flex-col gap-4">
+          <form onSubmit={handleSendOtp} noValidate className="mt-3.5 space-y-3.5">
             {step1Error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs leading-relaxed text-[#DC2626]"
+                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs leading-relaxed text-[#DC2626]"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{step1Error}</span>
               </div>
             )}
@@ -400,22 +384,10 @@ export function ForgotPasswordPage() {
             {isOtpReadyForCurrentEmail && otpDelivery && (
               <div
                 role="status"
-                className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs leading-relaxed text-[#047857]"
+                className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs leading-relaxed text-[#047857]"
               >
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <div>
-                    <p>{otpDelivery.message}</p>
-                    <p className="mt-1 font-medium">
-                      Mã OTP có hiệu lực trong {otpDelivery.expiresInMinutes} phút.
-                    </p>
-                    {otpDelivery.devOtp && (
-                      <p className="mt-1.5 rounded bg-white/80 px-2 py-1 font-mono text-[11px] font-semibold text-[#171717]">
-                        Mã OTP môi trường dev: {otpDelivery.devOtp}
-                      </p>
-                    )}
-                  </div>
-                </div>
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{otpDelivery.message}</span>
               </div>
             )}
 
@@ -424,7 +396,7 @@ export function ForgotPasswordPage() {
                 htmlFor={emailFieldId}
                 className="mb-1.5 block text-xs font-medium text-[#525252]"
               >
-                Email tài khoản
+                Email
               </label>
               <input
                 id={emailFieldId}
@@ -442,6 +414,9 @@ export function ForgotPasswordPage() {
                   if (step1Error) {
                     setStep1Error(null);
                   }
+                  if (isRateLimitError) {
+                    setIsRateLimitError(false);
+                  }
                   if (step2Error) {
                     setStep2Error(null);
                   }
@@ -451,11 +426,11 @@ export function ForgotPasswordPage() {
                     setEmailError(validateEmail(email) ?? undefined);
                   }
                 }}
-                placeholder="example@bookhub.vn"
+                placeholder="anh.lm@bookhub.vn"
                 aria-invalid={Boolean(emailError)}
                 aria-describedby={emailError ? `${emailFieldId}-error` : undefined}
                 className={cn(
-                  'h-11 w-full rounded-lg border bg-white px-3.5 font-mono text-sm text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
+                  'h-10 w-full rounded-lg border bg-white px-3.5 text-sm text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
                   emailError
                     ? 'border-[#DC2626] focus:border-[#DC2626]'
                     : 'border-[#E5E7EB] focus:border-[#171717]',
@@ -468,74 +443,44 @@ export function ForgotPasswordPage() {
               )}
             </div>
 
-            <div className="mt-auto pt-1">
-              <button
-                type="submit"
-                disabled={isSendingOtp || isResetting || resendCooldown > 0}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#212121] px-4 text-xs font-semibold tracking-wider text-white uppercase shadow-xs transition-colors hover:bg-[#171717] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isSendingOtp ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    <span>Đang gửi mã OTP...</span>
-                  </>
-                ) : resendCooldown > 0 ? (
-                  <span>Gửi lại mã OTP ({resendCooldown}s)</span>
-                ) : (
-                  <>
-                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{isOtpReadyForCurrentEmail ? 'Gửi lại mã OTP' : 'Gửi mã OTP'}</span>
-                  </>
-                )}
-              </button>
+            <p className="text-[11px] leading-relaxed text-[#737373]">
+              Mã OTP 6 chữ số có hiệu lực trong {otpDelivery?.expiresInMinutes ?? 10} phút.
+            </p>
 
-              <p className="mt-3 text-xs leading-relaxed text-[#737373]">
-                Chưa thấy email? Vui lòng kiểm tra mục Thư rác (Spam) hoặc đợi hết thời gian chờ
-                60 giây để yêu cầu gửi lại.
-              </p>
-            </div>
+            <button
+              type="submit"
+              disabled={isSendingOtp || isResetting || isCooldownActiveForCurrentEmail}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#262626] px-4 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-[#171717] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSendingOtp ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Đang gửi...</span>
+                </>
+              ) : isCooldownActiveForCurrentEmail ? (
+                <span>Gửi lại mã OTP ({resendCooldown}s)</span>
+              ) : isOtpReadyForCurrentEmail ? (
+                'GỬI LẠI MÃ OTP'
+              ) : (
+                'GỬI MÃ OTP'
+              )}
+            </button>
           </form>
         </div>
 
-        {/* Cột 2 — Bước 2: Nhập OTP 6 số, Mật khẩu mới và Xác nhận mật khẩu */}
-        <div
-          className={cn(
-            'flex flex-col rounded-xl border p-5 transition-colors',
-            isOtpReadyForCurrentEmail
-              ? 'border-[#171717]/25 bg-white shadow-xs'
-              : 'border-[#E5E7EB] bg-white',
-          )}
-        >
-          <div className="flex items-start gap-3">
-            <span
-              className={cn(
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-                isOtpReadyForCurrentEmail
-                  ? 'bg-[#212121] text-white'
-                  : 'border border-[#D4D4D4] bg-[#F5F5F5] text-[#525252]',
-              )}
-            >
-              2
-            </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#525252]" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-[#171717]">Bước 2: Đặt lại mật khẩu</h2>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#737373]">
-                Nhập mã OTP 6 chữ số từ hộp thư và thiết lập mật khẩu mới (tối thiểu{' '}
-                {PASSWORD_MIN_LENGTH} ký tự).
-              </p>
-            </div>
-          </div>
+        {/* Cột phải — Bước 2: Đặt mật khẩu mới */}
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F5F5F5] px-5 py-[18px]">
+          <span className="inline-flex w-fit rounded-[6px] bg-[#E8F5E9] px-2.5 py-1 text-[11px] font-semibold text-[#2E7D32]">
+            Bước 2: Đặt mật khẩu mới
+          </span>
 
-          <form onSubmit={handleResetPassword} noValidate className="mt-5 flex flex-1 flex-col gap-4">
+          <form onSubmit={handleResetPassword} noValidate className="mt-3 space-y-3">
             {step2Error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs leading-relaxed text-[#DC2626]"
+                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs leading-relaxed text-[#DC2626]"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{step2Error}</span>
               </div>
             )}
@@ -546,7 +491,7 @@ export function ForgotPasswordPage() {
                 htmlFor={otpFieldId}
                 className="mb-1.5 block text-xs font-medium text-[#525252]"
               >
-                Mã OTP (6 chữ số)
+                Mã xác nhận OTP (6 số)
               </label>
               <input
                 ref={otpInputRef}
@@ -576,11 +521,11 @@ export function ForgotPasswordPage() {
                     }));
                   }
                 }}
-                placeholder="000000"
+                placeholder="4 8 2 9 1 5"
                 aria-invalid={Boolean(resetErrors.otp)}
                 aria-describedby={resetErrors.otp ? `${otpFieldId}-error` : undefined}
                 className={cn(
-                  'h-11 w-full rounded-lg border bg-white px-3.5 font-mono text-sm tracking-[0.28em] text-[#171717] placeholder:tracking-normal placeholder:text-[#A3A3A3] transition-colors focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
+                  'h-10 w-full rounded-lg border bg-white px-3.5 font-mono text-sm tracking-[0.28em] text-[#171717] placeholder:text-[#A3A3A3] transition-colors focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-[#FAFAFA]',
                   resetErrors.otp
                     ? 'border-[#DC2626] focus:border-[#DC2626]'
                     : 'border-[#E5E7EB] focus:border-[#171717]',
@@ -593,13 +538,13 @@ export function ForgotPasswordPage() {
               )}
             </div>
 
-            {/* Ô nhập Mật khẩu mới có nút ẩn/hiện */}
+            {/* Ô nhập Mật khẩu mới */}
             <PasswordInputField
               id={newPasswordFieldId}
               name="newPassword"
               label="Mật khẩu mới"
               value={newPassword}
-              placeholder={`Tối thiểu ${PASSWORD_MIN_LENGTH} ký tự`}
+              placeholder="••••••••"
               autoComplete="new-password"
               visible={showNewPassword}
               disabled={isResetting}
@@ -629,13 +574,13 @@ export function ForgotPasswordPage() {
               onToggleVisible={() => setShowNewPassword((prev) => !prev)}
             />
 
-            {/* Ô nhập Xác nhận mật khẩu mới có nút ẩn/hiện */}
+            {/* Ô nhập Xác nhận mật khẩu mới */}
             <PasswordInputField
               id={confirmPasswordFieldId}
               name="confirmPassword"
               label="Xác nhận mật khẩu mới"
               value={confirmPassword}
-              placeholder="Nhập lại mật khẩu mới"
+              placeholder="••••••••"
               autoComplete="new-password"
               visible={showConfirmPassword}
               disabled={isResetting}
@@ -653,7 +598,8 @@ export function ForgotPasswordPage() {
                 if (confirmPassword !== '') {
                   setResetErrors((prev) => ({
                     ...prev,
-                    confirmPassword: validateConfirmPassword(confirmPassword, newPassword) ?? undefined,
+                    confirmPassword:
+                      validateConfirmPassword(confirmPassword, newPassword) ?? undefined,
                   }));
                 }
               }}
@@ -663,12 +609,12 @@ export function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={isResetting || isSendingOtp}
-              className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#212121] px-4 text-xs font-semibold tracking-wider text-white uppercase shadow-xs transition-colors hover:bg-[#171717] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#2E7D32] px-4 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-[#1B5E20] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isResetting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>Đang cập nhật mật khẩu...</span>
+                  <span>Đang cập nhật...</span>
                 </>
               ) : (
                 'ĐẶT LẠI MẬT KHẨU'
@@ -678,11 +624,11 @@ export function ForgotPasswordPage() {
         </div>
       </div>
 
-      {/* Liên kết quay lại màn hình Đăng nhập */}
-      <div className="mt-6 flex items-center justify-center border-t border-[#E5E7EB] pt-4">
+      {/* Liên kết quay lại màn hình Đăng nhập (không đường kẻ phân cách) */}
+      <div className="mt-[18px] flex items-center justify-center">
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#171717] transition-colors hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#262626] transition-colors hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Quay lại Đăng nhập</span>
