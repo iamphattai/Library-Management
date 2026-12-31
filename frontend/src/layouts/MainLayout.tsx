@@ -30,26 +30,70 @@ interface NavItem {
   end?: boolean;
 }
 
+interface PageMeta {
+  breadcrumb: string;
+  title: string;
+  description: string;
+}
+
 const BUSINESS_NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Trang chủ', icon: LayoutDashboard, end: true },
-  { to: '/books', label: 'Quản lý Sách', icon: BookOpen },
+  { to: '/books', label: 'Sách', icon: BookOpen },
   { to: '/categories', label: 'Thể loại', icon: Tags },
   { to: '/readers', label: 'Độc giả', icon: Users },
-  { to: '/borrow-tickets', label: 'Mượn & Trả sách', icon: ArrowLeftRight },
+  { to: '/borrow-tickets', label: 'Mượn & Trả', icon: ArrowLeftRight },
   { to: '/fines', label: 'Phiếu phạt', icon: Receipt },
   { to: '/reports', label: 'Báo cáo', icon: TrendingUp },
 ];
 
-const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Trang chủ',
-  '/books': 'Quản lý Sách',
-  '/categories': 'Thể loại',
-  '/readers': 'Độc giả',
-  '/borrow-tickets': 'Mượn & Trả sách',
-  '/fines': 'Phiếu phạt',
-  '/reports': 'Báo cáo',
-  '/profile': 'Hồ sơ cá nhân',
-  '/staffs': 'Hồ sơ & Nhân sự',
+const DEFAULT_PAGE_META: PageMeta = {
+  breadcrumb: 'Trang chủ',
+  title: 'Trang chủ',
+  description: 'Tổng quan đầu sách, lượt mượn trả và tình trạng kho sách.',
+};
+
+const ROUTE_META: Record<string, PageMeta> = {
+  '/': DEFAULT_PAGE_META,
+  '/books': {
+    breadcrumb: 'Sách',
+    title: 'Quản lý Sách',
+    description: 'Danh mục đầu sách, tác giả và số lượng trong kho.',
+  },
+  '/categories': {
+    breadcrumb: 'Thể loại',
+    title: 'Quản lý Thể loại',
+    description: 'Phân loại danh mục sách theo hệ thống mã DDC.',
+  },
+  '/readers': {
+    breadcrumb: 'Độc giả',
+    title: 'Quản lý Độc giả',
+    description: 'Danh sách bạn đọc, thẻ thư viện và lịch sử mượn.',
+  },
+  '/borrow-tickets': {
+    breadcrumb: 'Mượn & Trả',
+    title: 'Mượn & Trả sách',
+    description: 'Lập phiếu mượn, ghi nhận trả sách và theo dõi hạn trả.',
+  },
+  '/fines': {
+    breadcrumb: 'Phiếu phạt',
+    title: 'Quản lý Phiếu phạt',
+    description: 'Theo dõi tiền phạt trễ hạn, hư hỏng và xác nhận thu phạt.',
+  },
+  '/reports': {
+    breadcrumb: 'Báo cáo',
+    title: 'Báo cáo & Thống kê',
+    description: 'Tổng hợp số liệu mượn trả và tình hình khai thác kho sách.',
+  },
+  '/profile': {
+    breadcrumb: 'Hồ sơ cá nhân',
+    title: 'Hồ sơ cá nhân',
+    description: 'Thông tin tài khoản và hoạt động xử lý công việc cá nhân.',
+  },
+  '/staffs': {
+    breadcrumb: 'Hồ sơ & Nhân sự',
+    title: 'Hồ sơ & Quản trị Nhân sự',
+    description: 'Thông tin tài khoản cá nhân và cấp tài khoản nhân viên thư viện.',
+  },
 };
 
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -64,14 +108,14 @@ function getInitials(fullName: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-function resolvePageTitle(pathname: string): string {
-  if (ROUTE_TITLES[pathname]) {
-    return ROUTE_TITLES[pathname];
+function resolvePageMeta(pathname: string): PageMeta {
+  if (ROUTE_META[pathname]) {
+    return ROUTE_META[pathname];
   }
-  const matchedEntry = Object.entries(ROUTE_TITLES).find(
+  const matchedEntry = Object.entries(ROUTE_META).find(
     ([path]) => path !== '/' && pathname.startsWith(`${path}/`),
   );
-  return matchedEntry ? matchedEntry[1] : 'Trang chủ';
+  return matchedEntry ? matchedEntry[1] : DEFAULT_PAGE_META;
 }
 
 export function MainLayout() {
@@ -94,7 +138,7 @@ export function MainLayout() {
     [isAdmin],
   );
 
-  const pageTitle = resolvePageTitle(location.pathname);
+  const pageMeta = resolvePageMeta(location.pathname);
 
   // Tự đóng drawer mobile và popover khi chuyển trang
   useEffect(() => {
@@ -288,7 +332,7 @@ export function MainLayout() {
       {/* Main area */}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-[244px]">
         {/* Sticky topbar */}
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-20 flex min-h-[76px] shrink-0 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white/95 px-4 py-2.5 backdrop-blur-sm sm:px-6 sm:py-3">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -302,32 +346,28 @@ export function MainLayout() {
             <div className="min-w-0 leading-tight">
               <p className="truncate text-xs text-[#737373]">
                 Trang <span className="mx-1 text-[#A3A3A3]">/</span>
-                <span className="font-medium text-[#171717]">{pageTitle}</span>
+                <span className="font-medium text-[#171717]">{pageMeta.breadcrumb}</span>
               </p>
               <h1 className="truncate text-base font-bold text-[#171717] sm:text-lg">
-                {pageTitle}
+                {pageMeta.title}
               </h1>
+              <p className="mt-0.5 truncate text-xs text-[#737373]">{pageMeta.description}</p>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            {/* Quick search trigger (Ctrl+K) */}
+            {/* Quick search trigger */}
             <button
               type="button"
               onClick={() => {
                 setIsNotificationOpen(false);
                 setIsSearchOpen(true);
               }}
-              className="flex h-9 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 text-sm text-[#737373] transition-colors hover:border-[#D4D4D4] hover:bg-white hover:text-[#171717] sm:min-w-[200px] sm:justify-between sm:px-3"
+              className="flex h-9 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-2.5 text-sm text-[#737373] transition-colors hover:border-[#D4D4D4] hover:bg-white hover:text-[#171717] sm:min-w-[200px] sm:justify-start sm:px-3"
               aria-label="Tìm kiếm nhanh"
             >
-              <span className="flex items-center gap-2">
-                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">Tìm kiếm nhanh...</span>
-              </span>
-              <kbd className="hidden rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#737373] sm:inline">
-                Ctrl+K
-              </kbd>
+              <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Tìm kiếm nhanh...</span>
             </button>
 
             {/* Primary CTA: Lập phiếu mượn */}
@@ -388,7 +428,7 @@ export function MainLayout() {
         </main>
       </div>
 
-      {/* Quick search placeholder modal (Ctrl+K) */}
+      {/* Quick search placeholder modal */}
       {isSearchOpen && (
         <div
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-20 backdrop-blur-[1px]"
@@ -417,7 +457,7 @@ export function MainLayout() {
             </div>
             <div className="p-5 text-sm text-[#525252]">
               <p className="font-medium text-[#171717]">
-                Khung tìm kiếm toàn hệ thống đã sẵn sàng (phím tắt Ctrl+K / ESC).
+                Khung tìm kiếm toàn hệ thống đã sẵn sàng (nhấn ESC để đóng).
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[#737373]">
                 Giao diện ô nhập, tab lọc (Đầu sách, Độc giả, Phiếu mượn) và kết nối API{' '}

@@ -90,7 +90,7 @@ export function App() {
               <ModulePlaceholder
                 icon={Tags}
                 taskKey="SCRUM-99"
-                title="Thể loại"
+                title="Quản lý Thể loại"
                 description="Quản lý danh mục thể loại sách, thống kê đầu sách và chặn xóa thể loại đang có sách sẽ được triển khai ở SCRUM-99."
               />
             }
@@ -101,7 +101,7 @@ export function App() {
               <ModulePlaceholder
                 icon={Users}
                 taskKey="SCRUM-108"
-                title="Độc giả"
+                title="Quản lý Độc giả"
                 description="Quản lý hồ sơ bạn đọc, hạn thẻ thư viện và khóa/mở khóa thẻ vi phạm sẽ được triển khai ở SCRUM-107 & SCRUM-108."
               />
             }
@@ -123,7 +123,7 @@ export function App() {
               <ModulePlaceholder
                 icon={Receipt}
                 taskKey="SCRUM-112"
-                title="Phiếu phạt"
+                title="Quản lý Phiếu phạt"
                 description="Lập phiếu phạt, thu tiền qua Stored Procedure và in biên nhận thu phạt sẽ được triển khai ở Sprint 5."
               />
             }
@@ -159,7 +159,7 @@ export function App() {
                 <ModulePlaceholder
                   icon={UserCog}
                   taskKey="SCRUM-121"
-                  title="Hồ sơ & Nhân sự"
+                  title="Hồ sơ & Quản trị Nhân sự"
                   description="Khu vực chỉ dành cho Quản trị viên: hồ sơ cá nhân, cấp tài khoản nhân viên gửi Email, phân quyền và khóa/mở khóa tài khoản."
                 />
               }
