@@ -1,11 +1,11 @@
-# Phân chia Task Jira — Dự án BookHub (7 Sprints / 55 Tasks)
+# Phân chia Task Jira — Dự án BookHub (7 Sprints / 56 Tasks)
 
-- **Dự án:** BookHub — Hệ thống Quản lý Thư viện Hiện đại (`PHP 8.2+ / MySQL 8.0+ / React 19 + TypeScript + Tailwind CSS 4`)
+- **Dự án:** BookHub — Hệ thống Quản lý Thư viện (`PHP 8.2+ / MySQL 8.0+ / React 19 + TypeScript + Tailwind CSS 4`)
 - **Jira Board:** https://tranphattai141206-1797841498089.atlassian.net/jira/software/projects/SCRUM/boards/1
-- **Figma UI (25 frames):** https://www.figma.com/design/goIm5E25uy26ZHJE0M9XsP/BookHub----UI--Copy-?node-id=0-1
+- **Figma UI (26 frames):** https://www.figma.com/design/xazRQmrSf9xqQEP9Rp4gaw/BookHub_UI--Copy-?node-id=0-1
 - **Repo GitHub:** https://github.com/iamphattai/Library-Management.git
 - **Thời gian thực hiện:** **7 Sprints** — `2026-12-23` → `2027-02-09`
-- **Cấu trúc Jira:** **7 Epics (`SCRUM-4`..`SCRUM-10`)**, **55 Tasks (`SCRUM-11`, `SCRUM-81`..`SCRUM-134`)**.
+- **Cấu trúc Jira:** **7 Epics (`SCRUM-4`..`SCRUM-10`)**, **56 Tasks (`SCRUM-11`, `SCRUM-81`..`SCRUM-135`)**.
 
 ---
 
@@ -14,17 +14,17 @@
 | Sprint | Thời gian | Trọng tâm chính | Số Task |
 | :--- | :--- | :--- | :-: |
 | **SCRUM Sprint 1** | `23 Dec – 29 Dec` | Nền tảng Monorepo, Docker, CSDL `bookhub_db`, Core PHP, JWT/RBAC, Email OTP & Auth UI | 8 |
-| **SCRUM Sprint 2** | `30 Dec – 5 Jan` | Design System, MainLayout, UI Components, API & Màn hình Trang chủ Dashboard | 7 |
+| **SCRUM Sprint 2** | `30 Dec – 5 Jan` | Design System, MainLayout, UI Components, API & Màn hình Trang chủ Dashboard & Cổng tra cứu công khai (`/catalog`) | 8 |
 | **SCRUM Sprint 3** | `6 Jan – 12 Jan` | Quản lý Thể loại, Đầu sách, Upload nhiều ảnh, Rich Text Editor & Cuốn sách | 8 |
 | **SCRUM Sprint 4** | `13 Jan – 19 Jan` | Quản lý Độc giả & Luồng Mượn nhiều cuốn / Trả lẻ / Trả tất cả / Gia hạn | 8 |
 | **SCRUM Sprint 5** | `20 Jan – 26 Jan` | Quản lý Phiếu phạt, Biên nhận in & Báo cáo Thống kê / Xuất file | 8 |
 | **SCRUM Sprint 6** | `27 Jan – 2 Feb` | Hồ sơ cá nhân, Quản trị Nhân sự, Tìm kiếm nhanh & Thông báo | 8 |
-| **SCRUM Sprint 7** | `3 Feb – 9 Feb` | Trang Độc giả công khai, Bảo mật, Responsive, QA, Deploy & Slide báo cáo | 8 |
-| **Tổng cộng** | **7 tuần** | **Toàn bộ hệ thống BookHub** | **55** |
+| **SCRUM Sprint 7** | `3 Feb – 9 Feb` | Deploy Production/Demo, Bảo mật, Responsive, QA & Slide báo cáo | 8 |
+| **Tổng cộng** | **7 tuần** | **Toàn bộ hệ thống BookHub** | **56** |
 
 ---
 
-## 2. Danh sách 55 Tasks theo Sprint (Đồng bộ Jira Backlog)
+## 2. Danh sách 56 Tasks theo Sprint (Đồng bộ Jira Backlog)
 
 ### SCRUM Sprint 1 (`23 Dec – 29 Dec`) — 8 Tasks
 - `SCRUM-11`: `[Core/Setup] Khởi tạo Monorepo BookHub, Docker Compose (8080/5174/3308), chuẩn hóa CSDL bookhub_db & Migration v2`
@@ -36,7 +36,7 @@
 - `SCRUM-86`: `[DB] Xây dựng bộ dữ liệu seed mẫu tiếng Việt sạch (database/seed_bookhub_sample.sql) cho đủ 7 module`
 - `SCRUM-87`: `[Docs] Viết hướng dẫn cài đặt môi trường local (setup-guide.md) & tài liệu đặc tả API (api-spec.md)`
 
-### SCRUM Sprint 2 (`30 Dec – 5 Jan`) — 7 Tasks
+### SCRUM Sprint 2 (`30 Dec – 5 Jan`) — 8 Tasks
 - `SCRUM-88`: `[Core/FE] Thiết lập Design System BookHub (Tailwind 4, Font, Axios Interceptor, Zustand, ProtectedRoute) & MainLayout phân quyền`
 - `SCRUM-89`: `[Core/BE] Xây dựng API tổng hợp Trang chủ (/dashboard/summary): 4 KPI, chuỗi 3 biểu đồ đường & Top đầu sách`
 - `SCRUM-90`: `[Core/FE] Dựng màn hình Trang chủ (03): 4 thẻ KPI, 3 Biểu đồ đường Recharts (#43A047), Skeleton & bảng Top đầu sách`
@@ -44,6 +44,7 @@
 - `SCRUM-92`: `[FE] Xây dựng khung Modal chuẩn BookHub (header tối, ESC/backdrop), ConfirmDialog & Toast thông báo`
 - `SCRUM-93`: `[FE] Xây dựng Table chuẩn (table-fixed, căn giữa THAO TÁC), Pagination dùng chung & tiện ích format (VND/Date/%)`
 - `SCRUM-94`: `[QA] Kiểm thử luồng Đăng nhập, Quên mật khẩu OTP, Đổi mật khẩu & phân quyền điều hướng 2 role (Admin/Nhân viên)`
+- `SCRUM-135`: `[Core/FS] Xây dựng API công khai chỉ đọc (/public/*), Trang tra cứu danh mục sách cho Độc giả (/catalog) & điều hướng mặc định (/)`
 
 ### SCRUM Sprint 3 (`6 Jan – 12 Jan`) — 8 Tasks
 - `SCRUM-95`: `[Core/BE] API Quản lý Thể loại, Đầu sách & Cuốn sách (CRUD, Phân trang server-side, Transaction xóa, Nhập kho SP theo kệ)`
@@ -86,9 +87,9 @@
 - `SCRUM-126`: `[QA] Kiểm thử bảo mật phân quyền (Admin vs Nhân viên, TK bị khóa, chống tự nâng quyền) & luồng Tìm kiếm/Thông báo`
 
 ### SCRUM Sprint 7 (`3 Feb – 9 Feb`) — 8 Tasks
-- `SCRUM-127`: `[Core/FS] Xây dựng API công khai chỉ đọc (/public/*) & Trang tra cứu danh mục sách cho Độc giả (/catalog)`
+- `SCRUM-127`: `[Core/DevOps] Triển khai (Deploy) hệ thống BookHub lên môi trường Production/Demo (Frontend, Backend API, MySQL & HTTPS)`
 - `SCRUM-128`: `[Core/DevOps] Rà soát bảo mật (SQLi/XSS/CORS), tối ưu Index/Production Build, đóng gói Docker, Deploy demo & gắn tag v1.0.0`
-- `SCRUM-129`: `[FE/QA] Kiểm thử & tinh chỉnh Responsive Mobile/Tablet (390px, 768px) toàn bộ 11 màn hình, Public Catalog & 14 modal`
+- `SCRUM-129`: `[FE/QA] Kiểm thử & tinh chỉnh Responsive Mobile/Tablet (390px, 768px) toàn bộ 12 màn hình (gồm Public Catalog) & 14 modal`
 - `SCRUM-130`: `[FE/QA] Rà soát đồng bộ tiếng Việt, căn chỉnh bảng (THAO TÁC, VỊ TRÍ KỆ), icon Lucide & kiểm thử giao diện toàn app`
 - `SCRUM-131`: `[QA] Tổng hợp bảng 40+ Test Case nghiệm thu (docs/test-cases.md) & chạy Regression Test toàn hệ thống sau deploy`
 - `SCRUM-132`: `[Docs] Chụp bộ ảnh giao diện thực tế (docs/images/), hoàn thiện README.md & điền đủ MSSV/vai trò 6 thành viên`
