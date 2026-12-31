@@ -31,6 +31,7 @@ require_once __DIR__ . '/core/Router.php';
 require_once __DIR__ . '/services/MailService.php';
 
 require_once __DIR__ . '/modules/auth/AuthController.php';
+require_once __DIR__ . '/modules/dashboard/DashboardController.php';
 
 // Cấu hình CORS theo biến môi trường CORS_ORIGIN (hỗ trợ nhiều origin cách nhau dấu phẩy)
 $corsConfig = Env::get('CORS_ORIGIN', 'http://localhost:5174') ?: 'http://localhost:5174';
@@ -77,6 +78,9 @@ $router->get('/auth/me', static fn() => AuthController::getMe());
 $router->post('/auth/forgot-password', static fn() => AuthController::forgotPassword());
 $router->post('/auth/reset-password', static fn() => AuthController::resetPassword());
 $router->patch('/auth/change-password', static fn() => AuthController::changePassword());
+
+// Nhóm route Trang chủ (Dashboard)
+$router->get('/dashboard/summary', static fn() => DashboardController::summary());
 
 try {
     $router->dispatch($method, $uri);
