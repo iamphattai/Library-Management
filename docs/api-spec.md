@@ -188,7 +188,7 @@ Tài liệu chuẩn hóa hợp đồng giao tiếp (API contract) giữa Fronten
 
 | Method | Endpoint | Role | Query / Body chính | Ghi chú nghiệp vụ |
 | :---: | :--- | :---: | :--- | :--- |
-| `GET` | `/public/books` | `PUBLIC` | `search`, `MaTheLoai`, `availableOnly`, `page`, `limit` | Trả danh sách đầu sách công khai kèm `AnhBia`, `SoLuongCon`, `TongSoLuong`, `ViTriKe[]` và `pagination`. |
+| `GET` | `/public/books` | `PUBLIC` | `search`, `MaTheLoai`, `status=all\|available\|out_of_stock`, `availableOnly` *(tương thích ngược)*, `sort=title_asc\|newest\|available_desc`, `page`, `limit` | Trả danh sách đầu sách công khai kèm `AnhBia`, `SoLuongCon`, `TongSoLuong`, `ViTriKe[]`, khối `summary` (`totalBooks`, `availableCopies`, `availableTitles`, `outOfStockTitles`, `totalCategories` phục vụ 3 thẻ KPI & bộ đếm bộ lọc) và `pagination`. |
 | `GET` | `/public/books/{id}` | `PUBLIC` | — | Chi tiết công khai 1 đầu sách (mô tả HTML đã sanitize, ảnh, tình trạng còn/hết, vị trí kệ). |
 | `GET` | `/public/categories` | `PUBLIC` | — | Danh sách thể loại sách phục vụ bộ lọc trên trang `/catalog`. |
 
