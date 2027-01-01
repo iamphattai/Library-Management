@@ -11,93 +11,13 @@ import {
 } from 'lucide-react';
 import { getApiErrorMessage } from '@/services/api';
 import { publicService, resolvePublicAssetUrl } from '@/services/publicService';
-import type { PublicBook, PublicBookCopy, PublicBookDetail } from '@/types';
+import type { PublicBook, PublicBookDetail } from '@/types';
+import {
+  getBookCopyStatusMeta,
+  getBookCoverPalette,
+  sanitizeBookHtml,
+} from '@/utils/bookDisplay';
 import { cn } from '@/utils/cn';
-import { getBookCoverPalette } from './bookCoverPalette';
-
-const SAFE_HTML_TAGS = new Set([
-  'P',
-  'BR',
-  'UL',
-  'OL',
-  'LI',
-  'STRONG',
-  'B',
-  'EM',
-  'I',
-  'U',
-  'H3',
-  'H4',
-  'BLOCKQUOTE',
-]);
-
-/**
- * Làm sạch HTML mô tả sách tầng 2 ở client theo allowlist thẻ định dạng, loại bỏ mọi thuộc tính.
- */
-function sanitizeDescriptionHtml(rawHtml?: string | null): string | null {
-  if (!rawHtml || rawHtml.trim() === '') return null;
-  if (typeof DOMParser === 'undefined') return null;
-
-  const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
-  const sanitizeNode = (node: Node): Node | null => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return document.createTextNode(node.textContent ?? '');
-    }
-    if (node.nodeType !== Node.ELEMENT_NODE) {
-      return null;
-    }
-
-    const el = node as Element;
-    const tag = el.tagName.toUpperCase();
-    if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH'].includes(tag)) {
-      return null;
-    }
-
-    if (!SAFE_HTML_TAGS.has(tag)) {
-      const frag = document.createDocumentFragment();
-      el.childNodes.forEach((child) => {
-        const cleaned = sanitizeNode(child);
-        if (cleaned) frag.appendChild(cleaned);
-      });
-      return frag;
-    }
-
-    const cleanEl = document.createElement(tag.toLowerCase());
-    el.childNodes.forEach((child) => {
-      const cleaned = sanitizeNode(child);
-      if (cleaned) cleanEl.appendChild(cleaned);
-    });
-    return cleanEl;
-  };
-
-  const container = document.createElement('div');
-  doc.body.childNodes.forEach((child) => {
-    const cleaned = sanitizeNode(child);
-    if (cleaned) container.appendChild(cleaned);
-  });
-
-  const html = container.innerHTML.trim();
-  return html !== '' ? html : null;
-}
-
-function getCopyBadge(copy: PublicBookCopy): { label: string; className: string } {
-  if (copy.TinhTrang === 'Bị Hỏng') {
-    return {
-      label: 'Bị hỏng',
-      className: 'border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]',
-    };
-  }
-  if (copy.TrangThai === 'Sẵn sàng') {
-    return {
-      label: 'Sẵn sàng',
-      className: 'border-[#BBF7D0] bg-[#ECFDF5] text-[#15803D]',
-    };
-  }
-  return {
-    label: 'Đang mượn',
-    className: 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]',
-  };
-}
 
 interface PublicBookDetailModalProps {
   bookPreview: PublicBook | null;
@@ -200,7 +120,7 @@ export function PublicBookDetailModal({ bookPreview, onClose }: PublicBookDetail
       ? galleryUrls[activeImageIdx]
       : (visibleGalleryUrls[0] ?? null);
   const safeDescriptionHtml = useMemo(
-    () => sanitizeDescriptionHtml(detail?.MoTa ?? bookPreview?.MoTa ?? null),
+    () => sanitizeBookHtml(detail?.MoTa ?? bookPreview?.MoTa ?? null),
     [detail?.MoTa, bookPreview?.MoTa],
   );
 
@@ -500,7 +420,7 @@ export function PublicBookDetailModal({ bookPreview, onClose }: PublicBookDetail
                         </tr>
                       ) : (
                         copies.map((copy) => {
-                          const badge = getCopyBadge(copy);
+                          const badge = getBookCopyStatusMeta(copy);
                           return (
                             <tr key={copy.MaCuonSach} className="hover:bg-[#FAFAFA]">
                               <td className="px-4 py-2.5 font-mono font-semibold text-[#171717]">

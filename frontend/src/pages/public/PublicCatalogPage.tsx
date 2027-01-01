@@ -31,7 +31,7 @@ import type {
   PublicCategory,
 } from '@/types';
 import { cn } from '@/utils/cn';
-import { getBookCoverPalette } from './bookCoverPalette';
+import { getBookCoverPalette } from '@/utils/bookDisplay';
 import { PublicBookDetailModal } from './PublicBookDetailModal';
 
 const PAGE_LIMIT = 6;

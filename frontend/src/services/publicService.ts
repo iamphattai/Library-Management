@@ -7,6 +7,7 @@ import type {
   PublicBooksResponse,
   PublicCategory,
 } from '@/types';
+import { resolveBookAssetUrl } from '@/utils/bookDisplay';
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/+$/, '');
 
@@ -31,12 +32,7 @@ export interface PublicBooksQueryParams {
 /**
  * Chuẩn hóa đường dẫn ảnh tĩnh từ Backend (/uploads/...) thành URL đầy đủ.
  */
-export function resolvePublicAssetUrl(path?: string | null): string | null {
-  if (!path || path.trim() === '') return null;
-  const trimmed = path.trim();
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `${API_BASE_URL}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
-}
+export const resolvePublicAssetUrl = resolveBookAssetUrl;
 
 export const publicService = {
   async getCategories(signal?: AbortSignal): Promise<ApiSuccessResponse<PublicCategory[]>> {
