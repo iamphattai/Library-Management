@@ -259,16 +259,61 @@ export interface AppNotification {
 // Module 7: Tra cứu công khai (Độc giả)
 // ------------------------------------------------------------
 
+export type PublicBookStatusFilter = 'all' | 'available' | 'out_of_stock';
+export type PublicBookSort = 'title_asc' | 'title_desc' | 'newest' | 'available_desc';
+
+export interface PublicCategory {
+  MaTheLoai: string;
+  TenTheLoai: string;
+  MoTa: string | null;
+  SoDauSach: number;
+  SoDauSachSanSang: number;
+}
+
+export interface PublicBookCopy {
+  MaCuonSach: string;
+  ViTriKe: string;
+  TrangThai: BookCopyStatus;
+  TinhTrang: BookCopyCondition;
+}
+
 export interface PublicBook {
   MaDauSach: string;
   TenSach: string;
   TacGia: string | null;
   NhaXuatBan: string | null;
   NamXuatBan: number | null;
+  MaTheLoai?: string | null;
   TenTheLoai: string | null;
   MoTa: string | null;
+  MoTaNgan?: string | null;
   AnhBia: string | null;
   SoLuongCon: number;
   TongSoLuong: number;
   ViTriKe?: string[];
+}
+
+export interface PublicBookDetail extends PublicBook {
+  HinhAnh: BookImage[];
+  CuonSach: PublicBookCopy[];
+}
+
+export interface PublicCatalogSummary {
+  totalBooks: number;
+  totalCopies: number;
+  availableCopies: number;
+  availableTitles: number;
+  outOfStockTitles: number;
+  totalCategories: number;
+}
+
+export interface PublicCatalogFilterCounts {
+  all: number;
+  available: number;
+  outOfStock: number;
+}
+
+export interface PublicBooksResponse extends ApiPaginatedResponse<PublicBook> {
+  summary: PublicCatalogSummary;
+  filterCounts: PublicCatalogFilterCounts;
 }

@@ -32,6 +32,7 @@ require_once __DIR__ . '/services/MailService.php';
 
 require_once __DIR__ . '/modules/auth/AuthController.php';
 require_once __DIR__ . '/modules/dashboard/DashboardController.php';
+require_once __DIR__ . '/modules/public/PublicCatalogController.php';
 
 // Cấu hình CORS theo biến môi trường CORS_ORIGIN (hỗ trợ nhiều origin cách nhau dấu phẩy)
 $corsConfig = Env::get('CORS_ORIGIN', 'http://localhost:5174') ?: 'http://localhost:5174';
@@ -81,6 +82,11 @@ $router->patch('/auth/change-password', static fn() => AuthController::changePas
 
 // Nhóm route Trang chủ (Dashboard)
 $router->get('/dashboard/summary', static fn() => DashboardController::summary());
+
+// Nhóm route Cổng tra cứu công khai (PUBLIC — chỉ đọc)
+$router->get('/public/categories', static fn() => PublicCatalogController::listCategories());
+$router->get('/public/books', static fn() => PublicCatalogController::listBooks());
+$router->get('/public/books/{id}', static fn(array $params) => PublicCatalogController::getBookDetail($params));
 
 try {
     $router->dispatch($method, $uri);

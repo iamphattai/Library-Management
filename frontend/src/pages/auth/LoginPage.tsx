@@ -52,7 +52,8 @@ function resolvePostLoginPath(state: unknown): string {
     pathname.startsWith('/') &&
     !pathname.startsWith('//') &&
     pathname !== '/login' &&
-    pathname !== '/forgot-password'
+    pathname !== '/forgot-password' &&
+    pathname !== '/catalog'
   ) {
     return `${pathname}${from?.search ?? ''}${from?.hash ?? ''}`;
   }
