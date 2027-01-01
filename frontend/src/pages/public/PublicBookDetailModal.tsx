@@ -13,38 +13,7 @@ import { getApiErrorMessage } from '@/services/api';
 import { publicService, resolvePublicAssetUrl } from '@/services/publicService';
 import type { PublicBook, PublicBookCopy, PublicBookDetail } from '@/types';
 import { cn } from '@/utils/cn';
-
-export interface CoverPalette {
-  bg: string;
-  fg: string;
-  spine: string;
-}
-
-const DEFAULT_PALETTE: CoverPalette = {
-  bg: '#F5F5F5',
-  fg: '#404040',
-  spine: '#D4D4D4',
-};
-
-const CATEGORY_PALETTES: Record<string, CoverPalette> = {
-  TL01: { bg: '#EFF6FF', fg: '#1D4ED8', spine: '#BFDBFE' },
-  TL02: { bg: '#ECFDF5', fg: '#15803D', spine: '#A7F3D0' },
-  TL03: { bg: '#F0FDFA', fg: '#0F766E', spine: '#99F6E4' },
-  TL04: { bg: '#EEF2FF', fg: '#4338CA', spine: '#C7D2FE' },
-  TL05: { bg: '#FFFBEB', fg: '#B45309', spine: '#FDE68A' },
-  TL06: { bg: '#F0F9FF', fg: '#0369A1', spine: '#BAE6FD' },
-  TL07: { bg: '#FDF2F8', fg: '#BE185D', spine: '#FBCFE8' },
-  TL08: { bg: '#FFF7ED', fg: '#C2410C', spine: '#FED7AA' },
-  TL09: { bg: '#F5F5F4', fg: '#44403C', spine: '#D6D3D1' },
-  TL10: { bg: '#ECFEFF', fg: '#0E7490', spine: '#A5F3FC' },
-  TL11: { bg: '#FAF5FF', fg: '#7E22CE', spine: '#E9D5FF' },
-  TL12: { bg: '#FEF2F2', fg: '#B91C1C', spine: '#FECACA' },
-};
-
-export function getBookCoverPalette(maTheLoai?: string | null): CoverPalette {
-  if (!maTheLoai) return DEFAULT_PALETTE;
-  return CATEGORY_PALETTES[maTheLoai] ?? DEFAULT_PALETTE;
-}
+import { getBookCoverPalette } from './bookCoverPalette';
 
 const SAFE_HTML_TAGS = new Set([
   'P',
@@ -221,7 +190,15 @@ export function PublicBookDetailModal({ bookPreview, onClose }: PublicBookDetail
     })).filter((item): item is { id: string; url: string } => Boolean(item.url));
   }, [detail]);
 
-  const activeImage = galleryUrls[activeImageIdx] ?? galleryUrls[0] ?? null;
+  const visibleGalleryUrls = useMemo(
+    () => galleryUrls.filter((img) => !failedImages[img.url]),
+    [galleryUrls, failedImages],
+  );
+
+  const activeImage =
+    galleryUrls[activeImageIdx] && !failedImages[galleryUrls[activeImageIdx].url]
+      ? galleryUrls[activeImageIdx]
+      : (visibleGalleryUrls[0] ?? null);
   const safeDescriptionHtml = useMemo(
     () => sanitizeDescriptionHtml(detail?.MoTa ?? bookPreview?.MoTa ?? null),
     [detail?.MoTa, bookPreview?.MoTa],
@@ -351,24 +328,34 @@ export function PublicBookDetailModal({ bookPreview, onClose }: PublicBookDetail
                     </div>
                   )}
 
-                  {galleryUrls.length > 1 && (
+                  {visibleGalleryUrls.length > 1 && (
                     <div className="mt-2 grid grid-cols-4 gap-1.5">
-                      {galleryUrls.map((img, idx) => (
-                        <button
-                          key={img.id}
-                          type="button"
-                          onClick={() => setActiveImageIdx(idx)}
-                          aria-label={`Xem ảnh ${idx + 1}`}
-                          className={cn(
-                            'h-10 overflow-hidden rounded border transition-colors',
-                            idx === activeImageIdx
-                              ? 'border-[#171717]'
-                              : 'border-[#E5E7EB] hover:border-[#A3A3A3]',
-                          )}
-                        >
-                          <img src={img.url} alt="" className="h-full w-full object-cover" />
-                        </button>
-                      ))}
+                      {visibleGalleryUrls.map((img) => {
+                        const originalIdx = galleryUrls.findIndex((g) => g.id === img.id);
+                        return (
+                          <button
+                            key={img.id}
+                            type="button"
+                            onClick={() => setActiveImageIdx(originalIdx >= 0 ? originalIdx : 0)}
+                            aria-label={`Xem ảnh ${originalIdx + 1}`}
+                            className={cn(
+                              'h-10 overflow-hidden rounded border transition-colors',
+                              img.url === activeImage?.url
+                                ? 'border-[#171717]'
+                                : 'border-[#E5E7EB] hover:border-[#A3A3A3]',
+                            )}
+                          >
+                            <img
+                              src={img.url}
+                              alt=""
+                              onError={() =>
+                                setFailedImages((prev) => ({ ...prev, [img.url]: true }))
+                              }
+                              className="h-full w-full object-cover"
+                            />
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

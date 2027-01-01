@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUpDown,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -30,7 +31,8 @@ import type {
   PublicCategory,
 } from '@/types';
 import { cn } from '@/utils/cn';
-import { getBookCoverPalette, PublicBookDetailModal } from './PublicBookDetailModal';
+import { getBookCoverPalette } from './bookCoverPalette';
+import { PublicBookDetailModal } from './PublicBookDetailModal';
 
 const PAGE_LIMIT = 6;
 const VALID_STATUS: PublicBookStatusFilter[] = ['all', 'available', 'out_of_stock'];
@@ -83,6 +85,118 @@ function buildPageNumbers(current: number, totalPages: number): number[] {
   }
   const start = Math.max(1, Math.min(current - 2, totalPages - 4));
   return Array.from({ length: 5 }, (_, idx) => start + idx);
+}
+
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
+interface FilterSelectProps {
+  value: string;
+  options: FilterOption[];
+  ariaLabel: string;
+  onChange: (value: string) => void;
+  leadingIcon?: 'sort';
+  className?: string;
+}
+
+function FilterSelect({
+  value,
+  options,
+  ariaLabel,
+  onChange,
+  leadingIcon,
+  className,
+}: FilterSelectProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const selectedOption = options.find((opt) => opt.value === value) ?? options[0];
+
+  return (
+    <div ref={containerRef} className={cn('relative shrink-0', className)}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={cn(
+          'flex h-10 w-full items-center justify-between gap-2 rounded-lg border bg-white px-3 text-xs font-medium text-[#171717] transition-colors',
+          isOpen ? 'border-[#171717]' : 'border-[#E5E7EB] hover:border-[#D4D4D4]',
+        )}
+      >
+        <span className="flex min-w-0 items-center gap-1.5">
+          {leadingIcon === 'sort' && (
+            <ArrowUpDown className="h-[13px] w-[13px] shrink-0 text-[#737373]" aria-hidden="true" />
+          )}
+          <span className="truncate">{selectedOption?.label}</span>
+        </span>
+        <ChevronDown
+          className={cn(
+            'h-3.5 w-3.5 shrink-0 text-[#737373] transition-transform',
+            isOpen && 'rotate-180',
+          )}
+          aria-hidden="true"
+        />
+      </button>
+
+      {isOpen && (
+        <ul
+          role="listbox"
+          aria-label={ariaLabel}
+          className="absolute right-0 left-0 z-40 mt-1.5 max-h-64 overflow-y-auto rounded-lg border border-[#E5E7EB] bg-white p-1 shadow-lg sm:min-w-[200px] sm:left-auto"
+        >
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <li key={opt.value} role="option" aria-selected={isSelected}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setIsOpen(false);
+                  }}
+                  className={cn(
+                    'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors',
+                    isSelected
+                      ? 'bg-[#F5F5F5] font-semibold text-[#171717]'
+                      : 'font-medium text-[#525252] hover:bg-[#FAFAFA] hover:text-[#171717]',
+                  )}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {isSelected && (
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#171717]" aria-hidden="true" />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -371,7 +485,7 @@ export function PublicCatalogPage() {
           aria-label="Tìm kiếm và bộ lọc sách"
           className="bookhub-card flex flex-col gap-2.5 px-3.5 py-2.5 lg:flex-row lg:items-center"
         >
-          <div className="relative flex h-10 min-w-0 flex-1 items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] transition-colors focus-within:border-[#171717] focus-within:bg-white">
+          <div className="relative flex h-10 w-full shrink-0 items-center rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] transition-colors focus-within:border-[#171717] focus-within:bg-white lg:w-auto lg:min-w-0 lg:flex-1">
             <Search
               className="pointer-events-none ml-3 h-[15px] w-[15px] shrink-0 text-[#737373]"
               aria-hidden="true"
@@ -407,12 +521,12 @@ export function PublicCatalogPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
             {/* Segmented Control tích hợp trạng thái Còn sẵn / Tạm hết */}
             <div
               role="group"
               aria-label="Lọc theo tình trạng sách"
-              className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-lg border border-[#E5E7EB] bg-[#F5F5F5] p-[3px]"
+              className="flex h-10 w-full shrink-0 items-center gap-0.5 rounded-lg border border-[#E5E7EB] bg-[#F5F5F5] p-[3px] sm:inline-flex sm:w-auto"
             >
               {(
                 [
@@ -429,7 +543,7 @@ export function PublicCatalogPage() {
                     aria-pressed={active}
                     onClick={() => updateParams({ status: seg.key, page: 1 })}
                     className={cn(
-                      'h-8 whitespace-nowrap rounded-md px-3 text-xs transition-colors',
+                      'flex h-8 flex-1 items-center justify-center whitespace-nowrap rounded-md px-2.5 text-xs transition-colors sm:flex-none sm:px-3',
                       active
                         ? 'bg-[#171717] font-semibold text-white'
                         : 'font-medium text-[#525252] hover:text-[#171717]',
@@ -442,50 +556,34 @@ export function PublicCatalogPage() {
             </div>
 
             {/* Dropdown Thể loại */}
-            <div className="relative h-10 min-w-[160px] flex-1 sm:flex-none">
-              <select
-                value={urlCategory}
-                onChange={(event) => updateParams({ category: event.target.value, page: 1 })}
-                aria-label="Lọc theo thể loại"
-                className="h-full w-full appearance-none rounded-lg border border-[#E5E7EB] bg-white pr-8 pl-3 text-xs font-medium text-[#171717] transition-colors hover:border-[#D4D4D4] focus:border-[#171717] focus:outline-none"
-              >
-                <option value="">Tất cả thể loại</option>
-                {categories.map((cat) => (
-                  <option key={cat.MaTheLoai} value={cat.MaTheLoai}>
-                    {cat.TenTheLoai} ({cat.SoDauSach})
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
-                aria-hidden="true"
-              />
-            </div>
+            <FilterSelect
+              value={urlCategory}
+              ariaLabel="Lọc theo thể loại"
+              onChange={(val) => updateParams({ category: val, page: 1 })}
+              className="w-full sm:w-[176px]"
+              options={[
+                { value: '', label: 'Tất cả thể loại' },
+                ...categories.map((cat) => ({
+                  value: cat.MaTheLoai,
+                  label: `${cat.TenTheLoai} (${cat.SoDauSach})`,
+                })),
+              ]}
+            />
 
             {/* Dropdown Sắp xếp */}
-            <div className="relative h-10 min-w-[154px] flex-1 sm:flex-none">
-              <ArrowUpDown
-                className="pointer-events-none absolute top-1/2 left-3 h-[13px] w-[13px] -translate-y-1/2 text-[#737373]"
-                aria-hidden="true"
-              />
-              <select
-                value={urlSort}
-                onChange={(event) =>
-                  updateParams({ sort: event.target.value as PublicBookSort, page: 1 })
-                }
-                aria-label="Sắp xếp danh sách sách"
-                className="h-full w-full appearance-none rounded-lg border border-[#E5E7EB] bg-white pr-8 pl-8 text-xs font-medium text-[#171717] transition-colors hover:border-[#D4D4D4] focus:border-[#171717] focus:outline-none"
-              >
-                <option value="title_asc">Tên sách A–Z</option>
-                <option value="title_desc">Tên sách Z–A</option>
-                <option value="newest">Mới xuất bản</option>
-                <option value="available_desc">Còn nhiều nhất</option>
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
-                aria-hidden="true"
-              />
-            </div>
+            <FilterSelect
+              value={urlSort}
+              ariaLabel="Sắp xếp danh sách sách"
+              leadingIcon="sort"
+              onChange={(val) => updateParams({ sort: val as PublicBookSort, page: 1 })}
+              className="w-full sm:w-[162px]"
+              options={[
+                { value: 'title_asc', label: 'Tên sách A–Z' },
+                { value: 'title_desc', label: 'Tên sách Z–A' },
+                { value: 'newest', label: 'Mới xuất bản' },
+                { value: 'available_desc', label: 'Còn nhiều nhất' },
+              ]}
+            />
           </div>
         </section>
 
