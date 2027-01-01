@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   BookOpen,
   FileQuestion,
-  Globe,
   LayoutDashboard,
   Receipt,
   Tags,
@@ -19,6 +18,7 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { MainLayout } from '@/layouts/MainLayout';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
+import { PublicCatalogPage } from '@/pages/public/PublicCatalogPage';
 import { useAuthStore } from '@/store/authStore';
 
 export function App() {
@@ -35,20 +35,8 @@ export function App() {
 
   return (
     <Routes>
-      {/* Trang tra cứu công khai cho Độc giả */}
-      <Route
-        path="/catalog"
-        element={
-          <ModulePlaceholder
-            fullPage
-            icon={Globe}
-            taskKey="SCRUM-127"
-            title="Tra cứu danh mục sách công khai"
-            description="Trang chỉ đọc dành cho Độc giả tra cứu tình trạng còn/hết và vị trí kệ sách trong thư viện."
-            backTo="/"
-          />
-        }
-      />
+      {/* Trang tra cứu công khai cho Độc giả (luồng mặc định khi chưa đăng nhập) */}
+      <Route path="/catalog" element={<PublicCatalogPage />} />
 
       {/* Các route xác thực dành cho người dùng chưa đăng nhập */}
       <Route element={<GuestOnlyRoute />}>
@@ -58,8 +46,8 @@ export function App() {
         </Route>
       </Route>
 
-      {/* Khu vực nội bộ yêu cầu đăng nhập JWT */}
-      <Route element={<ProtectedRoute />}>
+      {/* Route gốc (/): chưa đăng nhập -> /catalog; đã đăng nhập -> Trang chủ quản trị */}
+      <Route element={<ProtectedRoute redirectTo="/catalog" />}>
         <Route element={<MainLayout />}>
           <Route
             path="/"
@@ -72,6 +60,12 @@ export function App() {
               />
             }
           />
+        </Route>
+      </Route>
+
+      {/* Các route nội bộ khác yêu cầu đăng nhập JWT (chưa đăng nhập -> /login) */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
           <Route path="/dashboard" element={<Navigate to="/" replace />} />
           <Route
             path="/books"
