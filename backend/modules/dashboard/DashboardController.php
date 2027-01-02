@@ -229,7 +229,25 @@ class DashboardController
                 ? (int) $today->format('n')
                 : ($latestActiveMonth ?? 12);
 
-            if ($referenceMonth >= 2) {
+            if ($referenceMonth === 1) {
+                $currentMonthValue = $monthlyMap[1] ?? 0;
+                $prevDecRow = Database::fetchOne(
+                    'SELECT COUNT(ct.MaCuonSach) AS total
+                     FROM phieumuon pm
+                     INNER JOIN ct_phieumuon ct ON ct.MaPM = pm.MaPM
+                     WHERE YEAR(pm.NgayMuon) = ? AND MONTH(pm.NgayMuon) = 12',
+                    [$year - 1]
+                );
+                $previousMonthValue = (int) ($prevDecRow['total'] ?? 0);
+                if ($previousMonthValue > 0) {
+                    $monthlyGrowthPercent = round(
+                        (($currentMonthValue - $previousMonthValue) / $previousMonthValue) * 100,
+                        1
+                    );
+                } elseif ($currentMonthValue === 0) {
+                    $monthlyGrowthPercent = 0.0;
+                }
+            } elseif ($referenceMonth >= 2) {
                 $currentMonthValue = $monthlyMap[$referenceMonth] ?? 0;
                 $previousMonthValue = $monthlyMap[$referenceMonth - 1] ?? 0;
                 if ($previousMonthValue > 0) {

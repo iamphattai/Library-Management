@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeftRight,
-  ArrowRight,
   BookOpen,
   Clock,
   RefreshCw,
@@ -21,7 +20,7 @@ import {
 import { DashboardSkeleton } from '@/components/ui/Skeleton';
 import { getApiErrorMessage } from '@/services/api';
 import { dashboardService } from '@/services/dashboardService';
-import type { ChartPoint, DashboardKpi, DashboardSummary } from '@/types';
+import type { DashboardKpi, DashboardSummary } from '@/types';
 import { cn } from '@/utils/cn';
 
 const LINE_COLOR = '#43A047';
@@ -72,20 +71,34 @@ function getCategoryBadgeStyle(category?: string | null): string {
   }
 }
 
-function hasAnyChartValue(series: readonly ChartPoint[] | undefined): boolean {
-  if (!series) return false;
-  return series.some((point) => point.value > 0);
-}
-
-function formatUpdatedTime(iso?: string): string {
-  if (!iso) return 'vừa cập nhật';
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return 'vừa cập nhật';
-  const timeText = parsed.toLocaleTimeString('vi-VN', {
+function formatRelativeUpdated(fetchedAtMs: number | null, nowMs: number): string {
+  if (fetchedAtMs === null) return 'vừa cập nhật';
+  const diffSec = Math.max(0, Math.floor((nowMs - fetchedAtMs) / 1000));
+  if (diffSec < 60) {
+    return 'vừa cập nhật';
+  }
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) {
+    return `cập nhật ${diffMin} phút trước`;
+  }
+  const timeText = new Date(fetchedAtMs).toLocaleTimeString('vi-VN', {
     hour: '2-digit',
     minute: '2-digit',
   });
   return `cập nhật lúc ${timeText}`;
+}
+
+function formatExactTimestamp(iso?: string, fallbackMs?: number | null): string | undefined {
+  const parsed = iso ? new Date(iso) : fallbackMs ? new Date(fallbackMs) : null;
+  if (!parsed || Number.isNaN(parsed.getTime())) return undefined;
+  return parsed.toLocaleString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
 }
 
 interface CustomTooltipProps {
@@ -116,14 +129,16 @@ export function DashboardPage() {
   const navigate = useNavigate();
 
   const [data, setData] = useState<DashboardSummary | null>(null);
-  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const [selectedYear, setSelectedYear] = useState<number>(() => new Date().getFullYear());
   const [anchorYear, setAnchorYear] = useState<number>(() => new Date().getFullYear());
+  const [fetchedAtMs, setFetchedAtMs] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const requestSeqRef = useRef(0);
-  const hasAutoFallbackRef = useRef(false);
+  const lastFetchedRef = useRef<number>(0);
 
   const yearOptions = useMemo(
     () => [anchorYear, anchorYear - 1, anchorYear - 2],
@@ -131,7 +146,7 @@ export function DashboardPage() {
   );
 
   const loadDashboard = useCallback(
-    async (yearParam: number | null, signal: AbortSignal, isManualRefresh: boolean) => {
+    async (yearParam: number, signal: AbortSignal, isManualRefresh: boolean) => {
       const seq = ++requestSeqRef.current;
       if (isManualRefresh) {
         setIsRefreshing(true);
@@ -143,7 +158,7 @@ export function DashboardPage() {
       try {
         const res = await dashboardService.getSummary(
           {
-            year: yearParam ?? undefined,
+            year: yearParam,
             topLimit: 5,
           },
           signal,
@@ -156,41 +171,18 @@ export function DashboardPage() {
         }
 
         const payload = res.data;
-        const serverYear = payload.meta?.year ?? yearParam ?? new Date().getFullYear();
-
-        if (yearParam === null) {
-          setAnchorYear(serverYear);
-        }
-
-        // Nếu lần tải đầu tiên năm hiện tại chưa có giao dịch nào, tự thử năm liền trước để biểu đồ hiển thị dữ liệu thật
-        const hasCurrentYearChartData =
-          hasAnyChartValue(payload.charts.monthlyTrend) ||
-          hasAnyChartValue(payload.charts.onTimeReturnRate);
-
-        if (yearParam === null && !hasAutoFallbackRef.current && !hasCurrentYearChartData) {
-          hasAutoFallbackRef.current = true;
-          const prevYear = serverYear - 1;
-          const prevRes = await dashboardService.getSummary(
-            { year: prevYear, topLimit: 5 },
-            signal,
-          );
-          if (signal.aborted || seq !== requestSeqRef.current) return;
-
-          if (
-            prevRes.success &&
-            prevRes.data &&
-            (hasAnyChartValue(prevRes.data.charts.monthlyTrend) ||
-              hasAnyChartValue(prevRes.data.charts.onTimeReturnRate))
-          ) {
-            setData(prevRes.data);
-            setSelectedYear(prevYear);
-            return;
-          }
-        }
+        const serverNowMs = payload.meta?.generatedAt
+          ? Date.parse(payload.meta.generatedAt)
+          : NaN;
+        const stamp = Number.isFinite(serverNowMs) ? serverNowMs : Date.now();
 
         setData(payload);
-        if (yearParam === null) {
-          setSelectedYear(serverYear);
+        setFetchedAtMs(stamp);
+        setNowMs(Date.now());
+        lastFetchedRef.current = Date.now();
+
+        if (payload.meta?.year && payload.meta.year > anchorYear) {
+          setAnchorYear(payload.meta.year);
         }
       } catch (err: unknown) {
         if (signal.aborted || seq !== requestSeqRef.current) return;
@@ -202,7 +194,7 @@ export function DashboardPage() {
         }
       }
     },
-    [],
+    [anchorYear],
   );
 
   useEffect(() => {
@@ -213,9 +205,31 @@ export function DashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedYear, reloadKey, loadDashboard]);
 
+  // Cập nhật nhãn thời gian tương đối mỗi 30 giây
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Tự làm mới dữ liệu khi quay lại tab (throttle tối thiểu 15 giây)
+  useEffect(() => {
+    const triggerRefresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastFetchedRef.current < 15000) return;
+      setReloadKey((k) => k + 1);
+    };
+    window.addEventListener('focus', triggerRefresh);
+    document.addEventListener('visibilitychange', triggerRefresh);
+    return () => {
+      window.removeEventListener('focus', triggerRefresh);
+      document.removeEventListener('visibilitychange', triggerRefresh);
+    };
+  }, []);
+
   const handleYearChange = (year: number) => {
     if (year === selectedYear) return;
-    hasAutoFallbackRef.current = true;
     setSelectedYear(year);
   };
 
@@ -251,18 +265,11 @@ export function DashboardPage() {
     return null;
   }
 
-  const activeYear = data.meta?.year ?? selectedYear ?? anchorYear;
+  const activeYear = data.meta?.year ?? selectedYear;
   const growth = data.meta?.monthlyGrowthPercent ?? null;
   const overallOnTimeRate = data.meta?.overallOnTimeRate ?? 0;
-  const updatedLabel = formatUpdatedTime(data.meta?.generatedAt);
-
-  const monthlySubtitle = (() => {
-    if (growth !== null) {
-      const sign = growth > 0 ? '+' : '';
-      return `(${sign}${growth}%) tăng trưởng lượt mượn`;
-    }
-    return `Tổng lượt mượn theo tháng năm ${activeYear}`;
-  })();
+  const updatedLabel = formatRelativeUpdated(fetchedAtMs, nowMs);
+  const updatedTooltip = formatExactTimestamp(data.meta?.generatedAt, fetchedAtMs);
 
   const monthlyData = data.charts.monthlyTrend ?? [];
   const onTimeData = data.charts.onTimeReturnRate ?? [];
@@ -270,6 +277,14 @@ export function DashboardPage() {
   const topBooks = data.topBooks ?? [];
 
   const monthlyTotalYear = monthlyData.reduce((sum, pt) => sum + pt.value, 0);
+
+  const monthlySubtitle = (() => {
+    if (growth !== null) {
+      const sign = growth > 0 ? '+' : '';
+      return `(${sign}${growth}%) so với tháng trước`;
+    }
+    return `Tổng ${monthlyTotalYear.toLocaleString('vi-VN')} lượt mượn năm ${activeYear}`;
+  })();
 
   return (
     <div className="animate-fade-in space-y-5">
@@ -413,7 +428,7 @@ export function DashboardPage() {
                 />
                 <Tooltip content={<ChartTooltip unit=" lượt mượn" />} />
                 <Line
-                  type="monotone"
+                  type="linear"
                   dataKey="value"
                   stroke={LINE_COLOR}
                   strokeWidth={2.5}
@@ -424,7 +439,10 @@ export function DashboardPage() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 border-t border-[#F3F4F6] pt-2.5 text-[11px] text-[#737373]">
+          <div
+            title={updatedTooltip}
+            className="mt-3 flex items-center gap-1.5 border-t border-[#F3F4F6] pt-2.5 text-[11px] text-[#737373]"
+          >
             <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{updatedLabel}</span>
           </div>
@@ -467,7 +485,7 @@ export function DashboardPage() {
                 />
                 <Tooltip content={<ChartTooltip unit=" lượt mượn" />} />
                 <Line
-                  type="monotone"
+                  type="linear"
                   dataKey="value"
                   stroke={LINE_COLOR}
                   strokeWidth={2.5}
@@ -478,7 +496,10 @@ export function DashboardPage() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 border-t border-[#F3F4F6] pt-2.5 text-[11px] text-[#737373]">
+          <div
+            title={updatedTooltip}
+            className="mt-3 flex items-center gap-1.5 border-t border-[#F3F4F6] pt-2.5 text-[11px] text-[#737373]"
+          >
             <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{updatedLabel}</span>
           </div>
@@ -514,7 +535,7 @@ export function DashboardPage() {
                 />
                 <Tooltip content={<ChartTooltip unit="% đúng hạn" />} />
                 <Line
-                  type="monotone"
+                  type="linear"
                   dataKey="value"
                   stroke={LINE_COLOR}
                   strokeWidth={2.5}
@@ -525,7 +546,10 @@ export function DashboardPage() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 border-t border-[#F3F4F6] pt-2.5 text-[11px] text-[#737373]">
+          <div
+            title={updatedTooltip}
+            className="mt-3 flex items-center gap-1.5 border-t border-[#F3F4F6] pt-2.5 text-[11px] text-[#737373]"
+          >
             <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{updatedLabel}</span>
           </div>
@@ -534,21 +558,11 @@ export function DashboardPage() {
 
       {/* Hàng 3: Bảng Đầu sách mượn nhiều nhất */}
       <section className="bookhub-card p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-bold text-[#171717]">Đầu sách mượn nhiều nhất</h2>
-            <p className="mt-0.5 text-xs text-[#737373]">
-              Top {topBooks.length} đầu sách có lượt mượn cao nhất trong hệ thống
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('/books')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#171717] transition-colors hover:text-[#43A047]"
-          >
-            Xem kho sách
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+        <div className="mb-4">
+          <h2 className="text-base font-bold text-[#171717]">Đầu sách mượn nhiều nhất</h2>
+          <p className="mt-0.5 text-xs text-[#737373]">
+            Top {topBooks.length} đầu sách có lượt mượn cao nhất trong hệ thống
+          </p>
         </div>
 
         <div className="overflow-x-auto rounded-lg border border-[#E5E7EB]">
