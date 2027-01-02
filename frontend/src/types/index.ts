@@ -109,6 +109,19 @@ export interface TopBookItem {
   TongSoLuong: number;
 }
 
+export interface DashboardMeta {
+  year: number;
+  topLimit: number;
+  totalCopies: number;
+  availableCopies: number;
+  totalReaders: number;
+  lockedReaders: number;
+  overdueBooks: number;
+  monthlyGrowthPercent: number | null;
+  overallOnTimeRate: number;
+  generatedAt: string;
+}
+
 export interface DashboardSummary {
   kpis: DashboardKpi[];
   charts: {
@@ -117,6 +130,7 @@ export interface DashboardSummary {
     onTimeReturnRate: ChartPoint[];
   };
   topBooks: TopBookItem[];
+  meta?: DashboardMeta;
 }
 
 // ------------------------------------------------------------
