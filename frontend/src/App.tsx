@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   BookOpen,
   FileQuestion,
-  LayoutDashboard,
   Receipt,
   Tags,
   TrendingUp,
@@ -18,6 +17,7 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { MainLayout } from '@/layouts/MainLayout';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
+import { DashboardPage } from '@/pages/dashboard/DashboardPage';
 import { PublicCatalogPage } from '@/pages/public/PublicCatalogPage';
 import { useAuthStore } from '@/store/authStore';
 
@@ -49,17 +49,7 @@ export function App() {
       {/* Route gốc (/): chưa đăng nhập -> /catalog; đã đăng nhập -> Trang chủ quản trị */}
       <Route element={<ProtectedRoute redirectTo="/catalog" />}>
         <Route element={<MainLayout />}>
-          <Route
-            path="/"
-            element={
-              <ModulePlaceholder
-                icon={LayoutDashboard}
-                taskKey="SCRUM-90"
-                title="Trang chủ"
-                description="Tổng quan 4 thẻ KPI, 3 biểu đồ đường (#43A047) và bảng Đầu sách mượn nhiều nhất sẽ được triển khai ở SCRUM-90."
-              />
-            }
-          />
+          <Route path="/" element={<DashboardPage />} />
         </Route>
       </Route>
 
